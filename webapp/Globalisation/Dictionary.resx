@@ -14564,4 +14564,7 @@
   <data name="MobileAccountMobileOnly" xml:space="preserve">
     <value>Open the mobile app to edit your account.</value>
   </data>
+  <data name="PromoCodeOptionalLabel" xml:space="preserve">
+    <value>Promo Code (Optional)</value>
+  </data>
 </root>

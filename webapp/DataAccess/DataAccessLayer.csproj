@@ -588,6 +588,10 @@
     <Compile Include="Migrations\202610170149068_AddOpenIddictOAuth.designer.cs">
       <DependentUpon>202610170149068_AddOpenIddictOAuth.cs</DependentUpon>
     </Compile>
+    <Compile Include="Migrations\202612191748054_EmailQueueRetryAttempts.cs" />
+    <Compile Include="Migrations\202612191748054_EmailQueueRetryAttempts.designer.cs">
+      <DependentUpon>202612191748054_EmailQueueRetryAttempts.cs</DependentUpon>
+    </Compile>
     <Compile Include="Models\ArticleView.cs" />
     <Compile Include="Models\BaseLikeable.cs" />
     <Compile Include="Models\Like.cs" />
@@ -838,6 +842,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Migrations\202610170149068_AddOpenIddictOAuth.resx">
       <DependentUpon>202610170149068_AddOpenIddictOAuth.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202612191748054_EmailQueueRetryAttempts.resx">
+      <DependentUpon>202612191748054_EmailQueueRetryAttempts.cs</DependentUpon>
     </EmbeddedResource>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

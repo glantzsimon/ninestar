@@ -51,6 +51,8 @@ namespace K9.DataAccessLayer.Models
         [LinkedColumn(LinkedTableName = "User", LinkedColumnName = "FullName")]
         public string UserName { get; set; }
 
+        public int FailedAttemptCount { get; set; }
+
         [Display(ResourceType = typeof(Dictionary), Name = Strings.Labels.EmailAddressLabel)]
         public string RecipientEmailAddress => User != null ? User.EmailAddress :
             Contact != null ? Contact.EmailAddress : string.Empty;

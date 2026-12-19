@@ -1,5 +1,4 @@
-﻿using K9.SharedLibrary.Models;
-using MailKit.Net.Smtp;
+﻿using MailKit.Net.Smtp;
 using MailKit.Security;
 using MimeKit;
 using NLog;
@@ -12,12 +11,12 @@ namespace K9.SharedLibrary.Helpers
 {
     public class Mailer : IMailer, IBatchMailer
     {
-        private readonly SmtpConfiguration _config;
+        private readonly Models.SmtpConfiguration _config;
         private static readonly ILogger Logger = LogManager.GetCurrentClassLogger();
         private static readonly SemaphoreSlim SendGate = new SemaphoreSlim(1, 1);
         private static long _lastSendAttempt;
 
-        public Mailer(IOptions<SmtpConfiguration> config)
+        public Mailer(Models.IOptions<Models.SmtpConfiguration> config)
         {
             _config = config.Value;
             if (_config.SmtpMaxMessagesPerSecond < 0)

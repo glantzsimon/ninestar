@@ -125,10 +125,11 @@ namespace K9.WebApplication.Tests.Unit.Services
             _mailer.Setup(e => e.SendEmail("Subject", "Body", _user.EmailAddress, It.IsAny<string>(),
                     "sender@example.com", "NineStar", true, SecureSocketOptions.Auto, null))
                 .Throws(new SmtpCommandException(errorCode, (SmtpStatusCode)status, message));
-            var before = DateTime.Now.AddMinutes(30);
+            var before = DateTime.Now.AddMinutes(10);
 
             _service.ProcessQueue();
 
+            Assert.Equal(1, item.FailedAttemptCount);
             Assert.Equal(terminal, item.IsProcessed);
             Assert.False(item.SentOn.HasValue);
             Assert.Contains(message, item.Result);
@@ -137,7 +138,7 @@ namespace K9.WebApplication.Tests.Unit.Services
             else
             {
                 Assert.True(item.ScheduledOn.HasValue);
-                Assert.InRange(item.ScheduledOn.Value, before, DateTime.Now.AddMinutes(30));
+                Assert.InRange(item.ScheduledOn.Value, before, DateTime.Now.AddMinutes(10));
                 _service.ProcessQueue();
                 VerifySend(Times.Once());
             }
@@ -189,6 +190,84 @@ namespace K9.WebApplication.Tests.Unit.Services
             Assert.True(first.ScheduledOn.HasValue);
             Assert.True(second.IsProcessed && second.SentOn.HasValue);
             batch.Verify(e => e.Dispose(), Times.Once);
+        }
+
+        [Fact]
+        public void FailedAttemptsArePersistedWithIncreasingDelaysAndStopAtFive()
+        {
+            var item = AddPendingUserEmail(EEmailType.General);
+            _mailer.Setup(e => e.SendEmail("Subject", "Body", _user.EmailAddress, It.IsAny<string>(),
+                    "sender@example.com", "NineStar", true, SecureSocketOptions.Auto, null))
+                .Throws(new SmtpCommandException(SmtpErrorCode.RecipientNotAccepted, (SmtpStatusCode)550, "5.7.1 Blocked sender"));
+
+            foreach (var delay in new[] { 10, 30, 120, 360 })
+            {
+                var previousCount = item.FailedAttemptCount;
+                var before = DateTime.Now.AddMinutes(delay);
+                _service.ProcessQueue();
+
+                Assert.Equal(previousCount + 1, item.FailedAttemptCount);
+                Assert.False(item.IsProcessed);
+                Assert.False(item.SentOn.HasValue);
+                Assert.True(item.ScheduledOn.HasValue);
+                Assert.InRange(item.ScheduledOn.Value, before, DateTime.Now.AddMinutes(delay));
+                _queue.Verify(e => e.Update(item), Times.Exactly(item.FailedAttemptCount));
+
+                _service.ProcessQueue();
+                VerifySend(Times.Exactly(item.FailedAttemptCount));
+
+                // Simulate the next scheduled attempt without waiting.
+                item.ScheduledOn = DateTime.Now.AddMinutes(-1);
+            }
+
+            _service.ProcessQueue();
+
+            Assert.Equal(5, item.FailedAttemptCount);
+            Assert.True(item.IsProcessed);
+            Assert.False(item.SentOn.HasValue);
+            Assert.False(item.ScheduledOn.HasValue);
+            Assert.Contains("Retry limit reached", item.Result);
+            Assert.Contains("5.7.1 Blocked sender", item.Result);
+            Assert.False(_user.IsUnsubscribed);
+            _queue.Verify(e => e.Update(item), Times.Exactly(5));
+
+            _service.ProcessQueue();
+            VerifySend(Times.Exactly(5));
+        }
+
+        [Fact]
+        public void SuccessfulRetryRetainsFailedAttemptHistory()
+        {
+            var item = AddPendingUserEmail(EEmailType.General);
+            item.FailedAttemptCount = 2;
+
+            _service.ProcessQueue();
+
+            Assert.Equal(2, item.FailedAttemptCount);
+            Assert.True(item.IsProcessed && item.SentOn.HasValue);
+            Assert.Equal("Success", item.Result);
+            VerifySend(Times.Once());
+        }
+
+        [Fact]
+        public void PermanentAddressFailureStopsImmediatelyAfterEarlierRetry()
+        {
+            var item = AddPendingUserEmail(EEmailType.General);
+            item.FailedAttemptCount = 1;
+            item.ScheduledOn = DateTime.Now.AddMinutes(-1);
+            _mailer.Setup(e => e.SendEmail("Subject", "Body", _user.EmailAddress, It.IsAny<string>(),
+                    "sender@example.com", "NineStar", true, SecureSocketOptions.Auto, null))
+                .Throws(new SmtpCommandException(SmtpErrorCode.RecipientNotAccepted, (SmtpStatusCode)550, "5.1.1 User unknown"));
+
+            _service.ProcessQueue();
+
+            Assert.Equal(2, item.FailedAttemptCount);
+            Assert.True(item.IsProcessed);
+            Assert.False(item.SentOn.HasValue);
+            Assert.False(item.ScheduledOn.HasValue);
+            Assert.DoesNotContain("Retry limit reached", item.Result);
+            _service.ProcessQueue();
+            VerifySend(Times.Once());
         }
 
         private EmailQueueItem AddPendingUserEmail(EEmailType type)

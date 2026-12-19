@@ -16,6 +16,9 @@ namespace K9.WebApplication.Services
 {
     public class EmailQueueService : IEmailQueueService
     {
+        private static readonly int[] RetryDelayMinutes = { 10, 30, 120, 360 };
+        private const int MaxFailedAttempts = 5;
+
         private readonly IRepository<EmailQueueItem> _emailQueueItemsRepository;
         private readonly IRepository<User> _usersRepository;
         private readonly IRepository<Contact> _contactsRepository;
@@ -200,25 +203,7 @@ namespace K9.WebApplication.Services
                                 $"EmailQueueService => ProcessQueue => Error sending mail with mailId: {emailQueueItem.Id} => {fullErrorMessage}";
                             _logger.Log(LogLevel.Error, error);
 
-                            if (IsPermanentRecipientFailure(ex, fullErrorMessage))
-                            {
-                                MarkEmailAsProcessed(emailQueueItem, error);
-                            }
-                            else
-                            {
-                                try
-                                {
-                                    emailQueueItem.Result = error;
-                                    // Defer failed messages so they do not occupy every queue batch.
-                                    emailQueueItem.ScheduledOn = DateTime.Now.AddMinutes(30);
-                                    _emailQueueItemsRepository.Update(emailQueueItem);
-                                }
-                                catch (Exception e)
-                                {
-                                    _logger.Log(LogLevel.Error,
-                                        $"EmailQueueService => ProcessQueue => Could not schedule retry for mailId: {emailQueueItem.Id} => {e.GetFullErrorMessage()}");
-                                }
-                            }
+                            RecordFailedAttempt(emailQueueItem, error, IsPermanentRecipientFailure(ex, fullErrorMessage));
 
                             continue;
                         }
@@ -237,6 +222,41 @@ namespace K9.WebApplication.Services
                         }
                     }
                 }
+            }
+        }
+
+        private void RecordFailedAttempt(EmailQueueItem email, string error, bool permanentRecipientFailure)
+        {
+            try
+            {
+                email.FailedAttemptCount++;
+                if (permanentRecipientFailure)
+                {
+                    email.Result = error;
+                    email.IsProcessed = true;
+                    email.ScheduledOn = null;
+                }
+                else if (email.FailedAttemptCount >= MaxFailedAttempts)
+                {
+                    // Retain the row and original SMTP error for operator review/requeue.
+                    // A retry limit is not a hard bounce and must not unsubscribe the recipient.
+                    email.Result = $"Retry limit reached after {email.FailedAttemptCount} failed attempts. {error}";
+                    email.IsProcessed = true;
+                    email.ScheduledOn = null;
+                    _logger.Warn($"EmailQueueService => ProcessQueue => Retry limit reached for mailId: {email.Id}");
+                }
+                else
+                {
+                    email.Result = error;
+                    email.ScheduledOn = DateTime.Now.AddMinutes(RetryDelayMinutes[email.FailedAttemptCount - 1]);
+                }
+
+                _emailQueueItemsRepository.Update(email);
+            }
+            catch (Exception e)
+            {
+                _logger.Log(LogLevel.Error,
+                    $"EmailQueueService => ProcessQueue => Could not record failed attempt for mailId: {email.Id} => {e.GetFullErrorMessage()}");
             }
         }
 

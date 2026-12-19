@@ -83,6 +83,9 @@
     <Reference Include="K9.Base.Globalisation, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\K9.Base.Globalisation.2.0.0.212\lib\net461\K9.Base.Globalisation.dll</HintPath>
     </Reference>
+    <Reference Include="HtmlAgilityPack, Version=1.11.72.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a, processorArchitecture=MSIL">
+      <HintPath>..\packages\HtmlAgilityPack.1.11.72\lib\Net45\HtmlAgilityPack.dll</HintPath>
+    </Reference>
     <Reference Include="MailKit, Version=4.16.0.0, Culture=neutral, PublicKeyToken=4e064fe7c44a8f1b, processorArchitecture=MSIL">
       <HintPath>..\packages\MailKit.4.16.0\lib\net47\MailKit.dll</HintPath>
     </Reference>
@@ -189,6 +192,7 @@
     <Compile Include="Helpers\IFileSourceHelper.cs" />
     <Compile Include="Helpers\LinkPreviewer.cs" />
     <Compile Include="Helpers\ILinkPreviewer.cs" />
+    <Compile Include="Helpers\HtmlEmailText.cs" />
     <Compile Include="Helpers\IMailer.cs" />
     <Compile Include="Helpers\ImageProcessor.cs" />
     <Compile Include="Helpers\IPostedFileHelper.cs" />

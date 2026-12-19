@@ -28,6 +28,7 @@ namespace K9.WebApplication.Tests.Unit.Services
         private readonly Mock<IRepository<EmailTemplate>> _templates = new Mock<IRepository<EmailTemplate>>();
         private readonly Mock<IRepository<SystemSetting>> _settings = new Mock<IRepository<SystemSetting>>();
         private readonly Mock<IMailer> _mailer = new Mock<IMailer>();
+        private readonly Mock<IBatchMailer> _batchMailer;
         private readonly EmailQueueService _service;
         private readonly Contact _contact = new Contact { Id = 3, FullName = "Test Contact", EmailAddress = "contact@example.com" };
         private readonly User _user = new User { Id = 4, FirstName = "Test", LastName = "User", EmailAddress = "user@example.com" };
@@ -35,6 +36,7 @@ namespace K9.WebApplication.Tests.Unit.Services
 
         public EmailQueueServiceTests()
         {
+            _batchMailer = _mailer.As<IBatchMailer>();
             _contacts.Setup(e => e.Find(_contact.Id)).Returns(_contact);
             _contacts.Setup(e => e.Find(It.IsAny<Expression<Func<Contact, bool>>>()))
                 .Returns((Expression<Func<Contact, bool>> predicate) => new[] { _contact }.Where(predicate.Compile()).ToList());
@@ -139,6 +141,54 @@ namespace K9.WebApplication.Tests.Unit.Services
                 _service.ProcessQueue();
                 VerifySend(Times.Once());
             }
+        }
+
+        [Fact]
+        public void QueueUsesOneBatchAndPersistsSuccessfulMessagesOnce()
+        {
+            var first = AddPendingUserEmail(EEmailType.General);
+            var second = AddPendingUserEmail(EEmailType.General);
+            second.Id = 2;
+            var batch = new Mock<IMailerBatch>();
+            _batchMailer.Setup(e => e.CreateBatch()).Returns(batch.Object);
+
+            _service.ProcessQueue();
+
+            _batchMailer.Verify(e => e.CreateBatch(), Times.Once);
+            batch.Verify(e => e.SendEmail("Subject", "Body", _user.EmailAddress, It.IsAny<string>(),
+                "sender@example.com", "NineStar", true), Times.Exactly(2));
+            batch.Verify(e => e.Dispose(), Times.Once);
+            VerifySend(Times.Never());
+            _queue.Verify(e => e.Update(It.IsAny<EmailQueueItem>()), Times.Exactly(2));
+            Assert.True(first.IsProcessed && first.SentOn.HasValue);
+            Assert.True(second.IsProcessed && second.SentOn.HasValue);
+        }
+
+        [Fact]
+        public void BatchFailureDefersOnlyFailedMessageAndContinues()
+        {
+            var first = AddPendingUserEmail(EEmailType.General);
+            var second = AddPendingUserEmail(EEmailType.General);
+            second.Id = 2;
+            var batch = new Mock<IMailerBatch>();
+            _batchMailer.Setup(e => e.CreateBatch()).Returns(batch.Object);
+            var sends = 0;
+            batch.Setup(e => e.SendEmail("Subject", "Body", _user.EmailAddress, It.IsAny<string>(),
+                    "sender@example.com", "NineStar", true))
+                .Callback(() =>
+                {
+                    if (++sends == 1)
+                        throw new SmtpCommandException(SmtpErrorCode.RecipientNotAccepted, (SmtpStatusCode)450, "4.2.0 Temporary failure");
+                });
+
+            _service.ProcessQueue();
+
+            Assert.Equal(2, sends);
+            Assert.False(first.IsProcessed);
+            Assert.False(first.SentOn.HasValue);
+            Assert.True(first.ScheduledOn.HasValue);
+            Assert.True(second.IsProcessed && second.SentOn.HasValue);
+            batch.Verify(e => e.Dispose(), Times.Once);
         }
 
         private EmailQueueItem AddPendingUserEmail(EEmailType type)

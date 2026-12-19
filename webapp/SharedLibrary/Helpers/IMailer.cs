@@ -1,8 +1,21 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 using MailKit.Security;
 
 namespace K9.SharedLibrary.Helpers
 {
+    // Optional sequential-send capability; existing IMailer implementations remain compatible.
+    public interface IBatchMailer
+    {
+        IMailerBatch CreateBatch();
+    }
+
+    public interface IMailerBatch : IDisposable
+    {
+        void SendEmail(string subject, string body, string recipientEmailAddress, string recipientDisplayName,
+            string fromEmailAddress, string fromDisplayName, bool isHtml = true);
+    }
+
     public interface IMailer
     {
         void SendEmail(string subject, string body, string recipientEmailAddress, string recipientDisplayName,

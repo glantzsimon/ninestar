@@ -109,127 +109,132 @@ namespace K9.WebApplication.Services
                 _logger.Log(LogLevel.Info,
                     $"EmailQueueService => ProcessQueue => Sending {emailsToSend.Count} emails => Batch Size: {_defaultConfig.EmailQueueMaxBatchSize}");
 
-                foreach (var emailQueueItem in emailsToSend)
+                using (var batch = (_mailer as IBatchMailer)?.CreateBatch())
                 {
-                    try
+                    foreach (var emailQueueItem in emailsToSend)
                     {
-                        if (!emailQueueItem.UserId.HasValue && !emailQueueItem.ContactId.HasValue)
+                        try
                         {
-                            var error =
-                                "EmailQueueService => ProcessQueue => Email cannot be sent. Both contactId and userId are null";
-                            _logger.Error(error);
-                            MarkEmailAsProcessed(emailQueueItem, error);
-                            continue;
-                        }
-
-                        if (emailQueueItem.UserId.HasValue)
-                        {
-                            if (emailQueueItem.User == null)
+                            if (!emailQueueItem.UserId.HasValue && !emailQueueItem.ContactId.HasValue)
                             {
                                 var error =
-                                    $"EmailQueueService => ProcessQueue => User not found: UserId {emailQueueItem.UserId}";
+                                    "EmailQueueService => ProcessQueue => Email cannot be sent. Both contactId and userId are null";
                                 _logger.Error(error);
                                 MarkEmailAsProcessed(emailQueueItem, error);
                                 continue;
                             }
 
-                            if (emailQueueItem.User.IsUnsubscribed)
+                            if (emailQueueItem.UserId.HasValue)
                             {
-                                var resultText =
-                                    $"EmailQueueService => ProcessQueue => User with UserId {emailQueueItem.UserId} has unsubscribed. Cannot send email: {emailQueueItem.Subject}";
-                                _logger.Info(resultText);
-                                MarkEmailAsProcessed(emailQueueItem, resultText);
-                                continue;
-                            }
+                                if (emailQueueItem.User == null)
+                                {
+                                    var error =
+                                        $"EmailQueueService => ProcessQueue => User not found: UserId {emailQueueItem.UserId}";
+                                    _logger.Error(error);
+                                    MarkEmailAsProcessed(emailQueueItem, error);
+                                    continue;
+                                }
 
-                            if (emailQueueItem.Type == EEmailType.MembershipPromotion)
-                            {
-                                var userMemberships = _userMembershipsRepository
-                                    .Find(e => e.UserId == emailQueueItem.UserId)
-                                    .Select(e =>
-                                    {
-                                        e.MembershipOption = _membershipOptionsRepository
-                                            .Find(o => o.Id == e.MembershipOptionId).FirstOrDefault();
-                                        return e;
-                                    })
-                                    .Where(e => e.IsActive)
-                                    .ToList();
-
-                                var maxSubscriptionType = userMemberships.Select(e => e.MembershipOption.SubscriptionType)
-                                    .DefaultIfEmpty(MembershipOption.ESubscriptionType.Free).Max();
-                                if (maxSubscriptionType > MembershipOption.ESubscriptionType.Free)
+                                if (emailQueueItem.User.IsUnsubscribed)
                                 {
                                     var resultText =
-                                        $"EmailQueueService => ProcessQueue => User with UserId {emailQueueItem.UserId} has already upgraded their membership to {maxSubscriptionType.ToString().SplitOnCapitalLetter()}. Cannot send email: {emailQueueItem.Subject}";
+                                        $"EmailQueueService => ProcessQueue => User with UserId {emailQueueItem.UserId} has unsubscribed. Cannot send email: {emailQueueItem.Subject}";
+                                    _logger.Info(resultText);
+                                    MarkEmailAsProcessed(emailQueueItem, resultText);
+                                    continue;
+                                }
+
+                                if (emailQueueItem.Type == EEmailType.MembershipPromotion)
+                                {
+                                    var userMemberships = _userMembershipsRepository
+                                        .Find(e => e.UserId == emailQueueItem.UserId)
+                                        .Select(e =>
+                                        {
+                                            e.MembershipOption = _membershipOptionsRepository
+                                                .Find(o => o.Id == e.MembershipOptionId).FirstOrDefault();
+                                            return e;
+                                        })
+                                        .Where(e => e.IsActive)
+                                        .ToList();
+
+                                    var maxSubscriptionType = userMemberships.Select(e => e.MembershipOption.SubscriptionType)
+                                        .DefaultIfEmpty(MembershipOption.ESubscriptionType.Free).Max();
+                                    if (maxSubscriptionType > MembershipOption.ESubscriptionType.Free)
+                                    {
+                                        var resultText =
+                                            $"EmailQueueService => ProcessQueue => User with UserId {emailQueueItem.UserId} has already upgraded their membership to {maxSubscriptionType.ToString().SplitOnCapitalLetter()}. Cannot send email: {emailQueueItem.Subject}";
+                                        _logger.Info(resultText);
+                                        MarkEmailAsProcessed(emailQueueItem, resultText);
+                                        continue;
+                                    }
+                                }
+                            }
+                            else if (emailQueueItem.ContactId.HasValue)
+                            {
+                                if (emailQueueItem.Contact == null)
+                                {
+                                    var error =
+                                        $"EmailQueueService => ProcessQueue => Contact not found: ContactId {emailQueueItem.ContactId}";
+                                    _logger.Error(error);
+                                    MarkEmailAsProcessed(emailQueueItem, error);
+                                    continue;
+                                }
+
+                                if (emailQueueItem.Contact.IsUnsubscribed)
+                                {
+                                    var resultText =
+                                        $"EmailQueueService => ProcessQueue => Contact with ContactId {emailQueueItem.ContactId} has unsubscribed. Cannot send email: {emailQueueItem.Subject}";
                                     _logger.Info(resultText);
                                     MarkEmailAsProcessed(emailQueueItem, resultText);
                                     continue;
                                 }
                             }
+
+                            SendEmail(emailQueueItem, batch);
                         }
-                        else if (emailQueueItem.ContactId.HasValue)
+                        catch (Exception ex)
                         {
-                            if (emailQueueItem.Contact == null)
+                            var fullErrorMessage = ex.GetFullErrorMessage();
+
+                            var error =
+                                $"EmailQueueService => ProcessQueue => Error sending mail with mailId: {emailQueueItem.Id} => {fullErrorMessage}";
+                            _logger.Log(LogLevel.Error, error);
+
+                            if (IsPermanentRecipientFailure(ex, fullErrorMessage))
                             {
-                                var error =
-                                    $"EmailQueueService => ProcessQueue => Contact not found: ContactId {emailQueueItem.ContactId}";
-                                _logger.Error(error);
                                 MarkEmailAsProcessed(emailQueueItem, error);
-                                continue;
+                            }
+                            else
+                            {
+                                try
+                                {
+                                    emailQueueItem.Result = error;
+                                    // Defer failed messages so they do not occupy every queue batch.
+                                    emailQueueItem.ScheduledOn = DateTime.Now.AddMinutes(30);
+                                    _emailQueueItemsRepository.Update(emailQueueItem);
+                                }
+                                catch (Exception e)
+                                {
+                                    _logger.Log(LogLevel.Error,
+                                        $"EmailQueueService => ProcessQueue => Could not schedule retry for mailId: {emailQueueItem.Id} => {e.GetFullErrorMessage()}");
+                                }
                             }
 
-                            if (emailQueueItem.Contact.IsUnsubscribed)
-                            {
-                                var resultText =
-                                    $"EmailQueueService => ProcessQueue => Contact with ContactId {emailQueueItem.ContactId} has unsubscribed. Cannot send email: {emailQueueItem.Subject}";
-                                _logger.Info(resultText);
-                                MarkEmailAsProcessed(emailQueueItem, resultText);
-                                continue;
-                            }
+                            continue;
                         }
 
-                        SendEmail(emailQueueItem);
-                    }
-                    catch (Exception ex)
-                    {
-                        var fullErrorMessage = ex.GetFullErrorMessage();
-
-                        var error =
-                            $"EmailQueueService => ProcessQueue => Error sending mail with mailId: {emailQueueItem.Id} => {fullErrorMessage}";
-                        _logger.Log(LogLevel.Error, error);
-
-                        if (IsPermanentRecipientFailure(ex, fullErrorMessage))
+                        try
                         {
-                            MarkEmailAsProcessed(emailQueueItem, error);
+                            emailQueueItem.SentOn = DateTime.Now;
+                            emailQueueItem.Result = "Success";
+                            emailQueueItem.IsProcessed = true;
+                            _emailQueueItemsRepository.Update(emailQueueItem);
                         }
-                        else
+                        catch (Exception e)
                         {
-                            try
-                            {
-                                emailQueueItem.Result = error;
-                                // Defer failed messages so they do not occupy every queue batch.
-                                emailQueueItem.ScheduledOn = DateTime.Now.AddMinutes(30);
-                                _emailQueueItemsRepository.Update(emailQueueItem);
-                            }
-                            catch (Exception e)
-                            {
-                                _logger.Log(LogLevel.Error,
-                                    $"EmailQueueService => ProcessQueue => Could not schedule retry for mailId: {emailQueueItem.Id} => {e.GetFullErrorMessage()}");
-                            }
+                            _logger.Log(LogLevel.Error,
+                                $"EmailQueueService => ProcessQueue => Email sent but error updating mail with maildId: {emailQueueItem.Id} => Error: {e.GetFullErrorMessage()}");
                         }
-
-                        continue;
-                    }
-
-                    try
-                    {
-                        emailQueueItem.SentOn = DateTime.Now;
-                        _emailQueueItemsRepository.Update(emailQueueItem);
-                    }
-                    catch (Exception e)
-                    {
-                        _logger.Log(LogLevel.Error,
-                            $"EmailQueueService => ProcessQueue => Email sent but error updating mail with maildId: {emailQueueItem.Id} => Error: {e.GetFullErrorMessage()}");
                     }
                 }
             }
@@ -300,12 +305,14 @@ namespace K9.WebApplication.Services
             });
         }
 
-        private void SendEmail(EmailQueueItem email)
+        private void SendEmail(EmailQueueItem email, IMailerBatch batch)
         {
-            _mailer.SendEmail(email.Subject, email.Body, email.RecipientEmailAddress, email.RecipientName,
-                _smtpConfig.SmtpFromEmailAddress, _smtpConfig.SmtpFromDisplayName);
-
-            MarkEmailAsProcessed(email, "Success");
+            if (batch != null)
+                batch.SendEmail(email.Subject, email.Body, email.RecipientEmailAddress, email.RecipientName,
+                    _smtpConfig.SmtpFromEmailAddress, _smtpConfig.SmtpFromDisplayName);
+            else
+                _mailer.SendEmail(email.Subject, email.Body, email.RecipientEmailAddress, email.RecipientName,
+                    _smtpConfig.SmtpFromEmailAddress, _smtpConfig.SmtpFromDisplayName);
         }
 
     }

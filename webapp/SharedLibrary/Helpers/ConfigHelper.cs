@@ -3,6 +3,7 @@ using K9.SharedLibrary.Models;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Specialized;
+using System.ComponentModel;
 
 namespace K9.SharedLibrary.Helpers
 {
@@ -20,7 +21,11 @@ namespace K9.SharedLibrary.Helpers
 			{
 			    try
 			    {
-			        configuration.SetProperty(propertyInfo.Name, configSection[propertyInfo.Name]);
+			        var value = configSection[propertyInfo.Name];
+			        if (value == null && Attribute.IsDefined(propertyInfo, typeof(DefaultValueAttribute)))
+			            continue;
+
+			        configuration.SetProperty(propertyInfo.Name, value);
 			    }
 			    catch (Exception e)
 			    {
@@ -39,7 +44,11 @@ namespace K9.SharedLibrary.Helpers
 
 	        foreach (var propertyInfo in configuration.GetProperties())
 	        {
-	            configuration.SetProperty(propertyInfo.Name, appsettings[propertyInfo.Name]);
+	            var value = appsettings[propertyInfo.Name];
+	            if (value == null && Attribute.IsDefined(propertyInfo, typeof(DefaultValueAttribute)))
+	                continue;
+
+	            configuration.SetProperty(propertyInfo.Name, value);
 	        }
 
 	        return new Options<T>(configuration);

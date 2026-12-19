@@ -10,7 +10,7 @@ namespace K9.SharedLibrary.Helpers
         IMailerBatch CreateBatch();
     }
 
-    public interface IMailerBatch : IDisposable
+    public interface IMailerBatch : global::System.IDisposable
     {
         void SendEmail(string subject, string body, string recipientEmailAddress, string recipientDisplayName,
             string fromEmailAddress, string fromDisplayName, bool isHtml = true);

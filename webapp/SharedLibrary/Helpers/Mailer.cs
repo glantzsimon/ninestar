@@ -190,7 +190,7 @@ namespace K9.SharedLibrary.Helpers
             }
         }
 
-        private sealed class SmtpBatch : IMailerBatch
+        private sealed class SmtpBatch : IMailerBatch, global::System.IDisposable
         {
             private readonly Mailer _owner;
             private readonly SecureSocketOptions _socketOptions;

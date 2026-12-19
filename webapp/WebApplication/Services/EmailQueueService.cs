@@ -6,9 +6,11 @@ using K9.SharedLibrary.Helpers;
 using K9.SharedLibrary.Models;
 using K9.WebApplication.Config;
 using K9.WebApplication.Exceptions;
+using MailKit.Net.Smtp;
 using NLog;
 using System;
 using System.Linq;
+using System.Text.RegularExpressions;
 
 namespace K9.WebApplication.Services
 {
@@ -50,7 +52,7 @@ namespace K9.WebApplication.Services
                 throw new Exception("Contact not found");
             }
 
-            AddEmailToQueueForContact(emailTemplateId, contact.Id, subject, body, type);
+            AddEmailToQueueForContact(emailTemplateId, contact.Id, subject, body, type, scheduledOn);
         }
 
         public void AddEmailToQueueForContact(int emailTemplateId, int contactId, string subject, string body, EEmailType type = EEmailType.General, TimeSpan? scheduledOn = null)
@@ -153,7 +155,8 @@ namespace K9.WebApplication.Services
                                     .Where(e => e.IsActive)
                                     .ToList();
 
-                                var maxSubscriptionType = userMemberships.Max(e => e.MembershipOption.SubscriptionType);
+                                var maxSubscriptionType = userMemberships.Select(e => e.MembershipOption.SubscriptionType)
+                                    .DefaultIfEmpty(MembershipOption.ESubscriptionType.Free).Max();
                                 if (maxSubscriptionType > MembershipOption.ESubscriptionType.Free)
                                 {
                                     var resultText =
@@ -195,18 +198,24 @@ namespace K9.WebApplication.Services
                             $"EmailQueueService => ProcessQueue => Error sending mail with mailId: {emailQueueItem.Id} => {fullErrorMessage}";
                         _logger.Log(LogLevel.Error, error);
 
-                        try
+                        if (IsPermanentRecipientFailure(ex, fullErrorMessage))
                         {
-                            emailQueueItem.Result = error;
-                            _emailQueueItemsRepository.Update(emailQueueItem);
+                            MarkEmailAsProcessed(emailQueueItem, error);
                         }
-                        catch (Exception e)
+                        else
                         {
-                        }
-
-                        if (fullErrorMessage.Contains("mailbox unavailable or not local"))
-                        {
-                            MarkEmailAsProcessed(emailQueueItem, fullErrorMessage);
+                            try
+                            {
+                                emailQueueItem.Result = error;
+                                // Defer failed messages so they do not occupy every queue batch.
+                                emailQueueItem.ScheduledOn = DateTime.Now.AddMinutes(30);
+                                _emailQueueItemsRepository.Update(emailQueueItem);
+                            }
+                            catch (Exception e)
+                            {
+                                _logger.Log(LogLevel.Error,
+                                    $"EmailQueueService => ProcessQueue => Could not schedule retry for mailId: {emailQueueItem.Id} => {e.GetFullErrorMessage()}");
+                            }
                         }
 
                         continue;
@@ -224,6 +233,26 @@ namespace K9.WebApplication.Services
                     }
                 }
             }
+        }
+
+        private static bool IsPermanentRecipientFailure(Exception exception, string fullErrorMessage)
+        {
+            if (exception is SmtpCommandException smtpException)
+            {
+                if (smtpException.ErrorCode != SmtpErrorCode.RecipientNotAccepted ||
+                    (int)smtpException.StatusCode < 500 || (int)smtpException.StatusCode >= 600)
+                {
+                    return false;
+                }
+
+                // Only explicit permanent address failures are terminal. Policy, reputation
+                // and authentication failures may clear after a provider/configuration change.
+                return Regex.IsMatch(smtpException.Message, @"^\s*(?:\d{3}[\s-]+)?5\.1\.[136](?:\s|$)") ||
+                    fullErrorMessage.IndexOf("mailbox unavailable or not local", StringComparison.OrdinalIgnoreCase) >= 0;
+            }
+
+            // Preserve the legacy terminal mailbox error for non-MailKit exceptions.
+            return fullErrorMessage.IndexOf("mailbox unavailable or not local", StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         private void MarkEmailAsProcessed(EmailQueueItem email, string result)
@@ -246,7 +275,7 @@ namespace K9.WebApplication.Services
 
             if (!allowResend && _emailQueueItemsRepository.Exists(e =>
                     e.EmailTemplateId == emailTemplateId &&
-                    ((e.UserId.HasValue && e.UserId == userId) || (e.ContactId.HasValue && e.ContactId == e.ContactId)) &&
+                    ((e.UserId.HasValue && e.UserId == userId) || (e.ContactId.HasValue && e.ContactId == contactId)) &&
                     (!e.SentOn.HasValue || e.SentOn >= _90DaysAgo)))
             {
                 var user = userId.HasValue ? _usersRepository.Find(userId.Value) : null;

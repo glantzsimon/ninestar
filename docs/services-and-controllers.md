@@ -45,6 +45,12 @@ The 43 standalone JavaScript files in the web/mobile projects were reviewed afte
 
 Validation for this correction uses JavaScript syntax and mocked request/panel checks for both calculator modes and both scripts on one page. It does not execute Razor routing or the IIS/.NET Framework application; verify planner navigation and profile/predictions alchemy locally after rebuilding.
 
+## Email queue and transport safeguards
+
+General template sends reuse `EmailTemplateService.ParseForUser` with the loaded template and canonical Account unsubscribe endpoint. Queue deduplication matches the requested user or contact independently; the address overload forwards its scheduled delay. Membership promotions treat an empty active-membership set as free and still skip active paid members. Hangfire's interface-level `DisableConcurrentExecution` guard reduces overlapping queue executions; it does not make SMTP delivery exactly-once if process/database failure occurs after SMTP acceptance.
+
+Only explicit permanent recipient-address failures (enhanced SMTP 5.1.1, 5.1.3 or 5.1.6, or the existing terminal mailbox error) are marked processed without a sent date. Other failures remain pending and ScheduledOn moves to the next eligible attempt 30 minutes later; policy/reputation errors must not discard outstanding mail. No persisted attempt limit or bounce/complaint event integration has been introduced. A future bounded retry/dead-letter policy requires an agreed persistence and operational design. The shared Mailer honours isHtml, uses native MailKit async calls and configured sender defaults; existing SMTP provider, TLS settings and one-message-per-connection behaviour are unchanged. Validate the queue/transport on Integration before changing provider or credentials.
+
 ## Other service owners
 
 | Existing owner | Reuse and cost/side effects |

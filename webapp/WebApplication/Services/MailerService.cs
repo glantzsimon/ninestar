@@ -113,11 +113,7 @@ namespace K9.WebApplication.Services
                         {
                             try
                             {
-                                var parsedTemplate = _emailTemplateService.Parse(
-                                    emailTemplate.Id,
-                                    user.FirstName,
-                                    My.UrlHelper.AbsoluteAction("UnsubscribeUser", "UsersController",
-                                        new { externalId = user.Name }), null);
+                                var parsedTemplate = _emailTemplateService.ParseForUser(emailTemplate, user, null);
 
                                 _emailQueueService.AddEmailToQueueForUser(emailTemplate.Id, user.Id,
                                     emailTemplate.Subject, parsedTemplate, EEmailType.General, TimeSpan.FromMinutes(1));
@@ -195,10 +191,7 @@ namespace K9.WebApplication.Services
                     }
                 }
 
-                var parsedTemplate = _emailTemplateService.Parse(
-                        emailTemplate.Id,
-                        user.FirstName,
-                        My.UrlHelper.AbsoluteAction("UnsubscribeUser", "UsersController", new { externalId = user.Name }), null);
+                var parsedTemplate = _emailTemplateService.ParseForUser(emailTemplate, user, null);
 
                 _emailQueueService.AddEmailToQueueForUser(emailTemplate.Id, user.Id, emailTemplate.Subject, parsedTemplate, EEmailType.General, TimeSpan.FromSeconds(1), isTest);
             }

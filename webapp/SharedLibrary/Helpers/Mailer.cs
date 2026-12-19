@@ -23,14 +23,8 @@ namespace K9.SharedLibrary.Helpers
 
         public void SendEmail(string subject, string body, string recipientEmailAddress, string recipientDisplayName, string fromEmailAddress, string fromDisplayName, bool isHtml = true, SecureSocketOptions socketOptions = SecureSocketOptions.Auto, int? port = null)
         {
-            var message = new MimeMessage();
-            message.From.Add(new MailboxAddress(fromDisplayName, fromEmailAddress));
-            message.To.Add(new MailboxAddress(recipientDisplayName, recipientEmailAddress));
-            message.Subject = subject;
-
-            var bodyBuilder = new BodyBuilder();
-            bodyBuilder.HtmlBody = body;
-            message.Body = bodyBuilder.ToMessageBody();
+            var message = CreateMessage(subject, body, recipientEmailAddress, recipientDisplayName,
+                fromEmailAddress, fromDisplayName, isHtml);
 
             using (var client = new SmtpClient())
             {
@@ -42,12 +36,38 @@ namespace K9.SharedLibrary.Helpers
             }
         }
 
-        public Task SendEmailAsync(string subject, string body, string recipientEmailAddress, string recipientDisplayName, string fromEmailAddress = "", string fromDisplayName = "", bool isHtml = true, SecureSocketOptions socketOptions = SecureSocketOptions.Auto, int? port = null)
+        public async Task SendEmailAsync(string subject, string body, string recipientEmailAddress, string recipientDisplayName, string fromEmailAddress = "", string fromDisplayName = "", bool isHtml = true, SecureSocketOptions socketOptions = SecureSocketOptions.Auto, int? port = null)
         {
-            return Task.Factory.StartNew(() =>
+            var message = CreateMessage(subject, body, recipientEmailAddress, recipientDisplayName,
+                string.IsNullOrWhiteSpace(fromEmailAddress) ? _config.SmtpFromEmailAddress : fromEmailAddress,
+                string.IsNullOrWhiteSpace(fromDisplayName) ? _config.SmtpFromDisplayName : fromDisplayName, isHtml);
+
+            using (var client = new SmtpClient())
             {
-                SendEmail(subject, body, recipientEmailAddress, recipientDisplayName, fromEmailAddress, fromDisplayName, isHtml, socketOptions, port);
-            });
+                await client.ConnectAsync(_config.SmtpServer, port.HasValue ? port.Value : _config.SmtpPort, socketOptions).ConfigureAwait(false);
+                await client.AuthenticateAsync(_config.SmtpUserId, _config.SmtpPassword).ConfigureAwait(false);
+
+                await client.SendAsync(message).ConfigureAwait(false);
+                await client.DisconnectAsync(true).ConfigureAwait(false);
+            }
+        }
+
+        private static MimeMessage CreateMessage(string subject, string body, string recipientEmailAddress, string recipientDisplayName,
+            string fromEmailAddress, string fromDisplayName, bool isHtml)
+        {
+            var message = new MimeMessage();
+            message.From.Add(new MailboxAddress(fromDisplayName, fromEmailAddress));
+            message.To.Add(new MailboxAddress(recipientDisplayName, recipientEmailAddress));
+            message.Subject = subject;
+
+            var bodyBuilder = new BodyBuilder();
+            if (isHtml)
+                bodyBuilder.HtmlBody = body;
+            else
+                bodyBuilder.TextBody = body;
+
+            message.Body = bodyBuilder.ToMessageBody();
+            return message;
         }
         
     }

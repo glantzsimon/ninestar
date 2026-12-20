@@ -74,6 +74,11 @@ namespace K9.WebApplication.Services
         {
             if (!My.DefaultValuesConfiguration.UseHostedMedia || DateTime.UtcNow - _lastCheck < CheckInterval) return;
 
+            await CheckHostedImageServiceHealthAsync();
+        }
+
+        private async Task CheckHostedImageServiceHealthAsync()
+        {
             try
             {
                 var testUrl = $"{My.DefaultValuesConfiguration.HostedImagesBasePath.TrimEnd('/')}/company/logo.png";

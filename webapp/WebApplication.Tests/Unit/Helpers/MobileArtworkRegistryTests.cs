@@ -14,10 +14,10 @@ namespace K9.WebApplication.Tests.Unit.Helpers
         public void CatalogueIsPublicCompleteAndDeduplicatesIdenticalImageContent()
         {
             var data = MobileArtworkRegistry.Create("https://media.example/Images");
-            Assert.Equal(433, data.Assets.Count);
+            Assert.Equal(436, data.Assets.Count);
             var variants = data.Assets.Values.SelectMany(e => e.Variants.Values).ToArray();
-            Assert.Equal(440, variants.Length);
-            Assert.Equal(430, variants.Select(e => e.Url).Distinct().Count());
+            Assert.Equal(443, variants.Length);
+            Assert.Equal(432, variants.Select(e => e.Url).Distinct().Count());
             Assert.All(variants.GroupBy(e => e.Revision), sameImage =>
                 Assert.Single(sameImage.Select(e => e.Url).Distinct()));
             Assert.Equal(data.Assets["ninestar.elements.earth"].Variants["default"].Url,

@@ -148,8 +148,21 @@ namespace K9.WebApplication.Tests.Unit.Controllers
             Assert.Equal(K9.Globalisation.Dictionary.MainEnergyDescription, (string)json["Help"]["core"]["HtmlBody"]);
             Assert.Null(json["Help"]["adultChildRelationship"]);
             var sections = Assert.IsType<JObject>(json["Sections"]);
-            Assert.Equal(new[] { "Core", "Character", "IntellectualQualities" },
-                System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(sections.Properties(), p => p.Name)));
+            var granted = new[] { "Core", "Character", "IntellectualQualities" };
+            var locked = new[] { "SocialExpression", "InterpersonalQualities", "EmotionalLandscape",
+                "Career", "Occupations", "Finances", "Health", "Illnesses", "Spirituality",
+                "ChildNature", "AdultChildRelationship", "StressResponse", "NatalHouseStressResponse", "ChildStressResponse" };
+            Assert.Equal(granted.Concat(locked).OrderBy(e => e).ToArray(),
+                sections.Properties().Select(p => p.Name).OrderBy(e => e).ToArray());
+            foreach (var name in locked)
+            {
+                var placeholder = Assert.IsType<JObject>(sections[name]);
+                Assert.Equal(new[] { "Body", "Summary", "Title" },
+                    placeholder.Properties().Select(p => p.Name).OrderBy(e => e).ToArray());
+                Assert.Equal(JTokenType.Null, placeholder["Body"].Type);
+                Assert.Equal(JTokenType.Null, placeholder["Summary"].Type);
+            }
+            Assert.Equal(profile.MainEnergy.IntellectualQualities, (string)sections["IntellectualQualities"]["Body"]);
             var energies = Assert.IsType<JObject>(json["Energies"]);
             Assert.Equal(new[] { "character", "core", "dayStar", "epoch", "generation", "hour", "socialExpression" },
                 energies.Properties().Select(e => e.Name).OrderBy(e => e).ToArray());
@@ -252,7 +265,16 @@ namespace K9.WebApplication.Tests.Unit.Controllers
                 actual.Select(e => e.Label));
             Assert.Equal(result.StrongYinOrganArtworkId, result.Health.StrongOrgans.YinOrgans.Single().ArtworkId);
             Assert.Equal(result.WeakYangOrganArtworkIds, result.Health.WeakOrgans.YangOrgans.Select(e => e.ArtworkId).ToArray());
-            Assert.Null(JObject.FromObject(MobilePersonalChartMapper.FreeProfile(profile))["Health"]);
+            var freeHealth = Assert.IsType<JObject>(JObject.FromObject(MobilePersonalChartMapper.FreeProfile(profile))["Health"]);
+            Assert.Equal(new[] { "StrongOrgans", "WeakOrgans" },
+                freeHealth.Properties().Select(p => p.Name).OrderBy(e => e).ToArray());
+            foreach (var panel in freeHealth.Properties())
+            {
+                var placeholder = Assert.IsType<JObject>(panel.Value);
+                Assert.Equal(new[] { "HtmlBody", "Title", "YangOrgans", "YinOrgans" },
+                    placeholder.Properties().Select(p => p.Name).OrderBy(e => e).ToArray());
+                Assert.All(placeholder.Properties(), property => Assert.Equal(JTokenType.Null, property.Value.Type));
+            }
         }
 
         [Fact]
@@ -288,9 +310,14 @@ namespace K9.WebApplication.Tests.Unit.Controllers
 
             var free = JObject.FromObject(MobilePersonalChartMapper.FreeProfile(profile), serializer);
             Assert.Equal(profile.CharacterEnergy.DescriptiveTitle, (string)free["sections"]["character"]["title"]);
-            Assert.Null(free["sections"]["childNature"]);
-            Assert.Null(free["sections"]["stressResponse"]);
-            Assert.Null(free["sections"]["adultChildRelationship"]);
+            Assert.Equal(K9.Globalisation.Dictionary.ChildNature, (string)free["sections"]["childNature"]["title"]);
+            Assert.Equal(K9.Globalisation.Dictionary.StressResponse, (string)free["sections"]["stressResponse"]["title"]);
+            Assert.Equal(K9.Globalisation.Dictionary.AdultChildRelationshipTitle, (string)free["sections"]["adultChildRelationship"]["title"]);
+            foreach (var key in new[] { "childNature", "stressResponse", "adultChildRelationship" })
+            {
+                Assert.Equal(JTokenType.Null, free["sections"][key]["body"].Type);
+                Assert.Equal(JTokenType.Null, free["sections"][key]["summary"].Type);
+            }
         }
 
         [Fact]

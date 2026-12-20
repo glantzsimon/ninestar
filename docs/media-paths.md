@@ -24,7 +24,7 @@ Scheme-less site URLs receive `https://`. Explicit HTTP(S), ports and applicatio
 
 ## Hosted media
 
-When `UseHostedMedia` is false, HTTP health checks return immediately. Startup removes the existing `CheckStorjHealth` recurring job, and already queued calls also skip the probe. All shared image/video paths use the selected installation.
+When `UseHostedMedia` is false, HTTP health checks return immediately. Startup removes the existing `CheckStorjHealth` recurring job, and already queued calls also skip the probe. All shared image/video paths use the selected installation. The HTTP probe lives in a private async method invoked only after the enabled/interval checks; the disabled path does not need to JIT the HttpClient state machine. This does not resolve an assembly-binding problem if hosted media is subsequently enabled.
 
 To restore hosted media later, set `UseHostedMedia` to true and restart. The original `HostedImagesBasePath` and `HostedVideosBasePath` remain available. Startup and the existing periodic check select hosted media after a successful probe; failure falls back to the selected installation. Upload tooling is unchanged.
 

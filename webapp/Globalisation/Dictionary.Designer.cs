@@ -25782,6 +25782,15 @@ namespace K9.Globalisation {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to If you haven&apos;t received the email, please check your junk or spam folder..
+        /// </summary>
+        public static string CheckJunkFolder {
+            get {
+                return ResourceManager.GetString("CheckJunkFolder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Checkout.
         /// </summary>
         public static string Checkout {

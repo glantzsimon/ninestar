@@ -14567,4 +14567,7 @@
   <data name="PromoCodeOptionalLabel" xml:space="preserve">
     <value>Promo Code (Optional)</value>
   </data>
+  <data name="CheckJunkFolder" xml:space="preserve">
+    <value>If you haven't received the email, please check your junk or spam folder.</value>
+  </data>
 </root>

@@ -34,6 +34,11 @@
         }
     }
     
+    @if (!Model.IsAccountAlreadyActivated)
+    {
+        <p class="text-center margin-top-10">@Dictionary.CheckJunkFolder</p>
+    }
+
     @Html.Partial("_AccountVerification")
 </div>
 

@@ -15,6 +15,7 @@
         {
             Duration = Model.SelectedSlot.DurationDescription.ToLower()
         }))
+    <p class="text-center margin-top-10">@Dictionary.CheckJunkFolder</p>
 
     <div class="text-center">
         <h2 class="bold">@($"{Model.SelectedSlot.FormattedStartsOnLocalDate} {Dictionary.At} {Model.SelectedSlot.FormattedStartsOnLocalTime}")</h2>

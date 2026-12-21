@@ -193,7 +193,13 @@ namespace K9.WebApplication.Services
 
                 var parsedTemplate = _emailTemplateService.ParseForUser(emailTemplate, user, null);
 
-                _emailQueueService.AddEmailToQueueForUser(emailTemplate.Id, user.Id, emailTemplate.Subject, parsedTemplate, EEmailType.General, TimeSpan.FromSeconds(1), isTest);
+                if (isTest)
+                {
+                    My.Mailer.SendEmail(emailTemplate.Subject, parsedTemplate, user.EmailAddress, user.FullName);
+                    return;
+                }
+
+                _emailQueueService.AddEmailToQueueForUser(emailTemplate.Id, user.Id, emailTemplate.Subject, parsedTemplate, EEmailType.General, TimeSpan.FromSeconds(1));
             }
             catch (Exception e)
             {

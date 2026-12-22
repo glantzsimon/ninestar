@@ -10419,7 +10419,7 @@ namespace K9.Globalisation {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to I would like to receive occasional email communications about 9 Star Ki, the development of new features and functionality, as well as special offers (we promise not to spam you)..
+        ///   Looks up a localized string similar to I&apos;d love to receive occasional 9 Star Ki insights, news, new features and exclusive offers. I can unsubscribe at any time..
         /// </summary>
         public static string AllowMarketingEmails {
             get {

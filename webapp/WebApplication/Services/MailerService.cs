@@ -195,7 +195,7 @@ namespace K9.WebApplication.Services
 
                 if (isTest)
                 {
-                    My.Mailer.SendEmail(emailTemplate.Subject, parsedTemplate, user.EmailAddress, user.FullName);
+                    _emailQueueService.SendEmailImmediatelyForUser(emailTemplate.Id, user.Id, emailTemplate.Subject, parsedTemplate);
                     return;
                 }
 

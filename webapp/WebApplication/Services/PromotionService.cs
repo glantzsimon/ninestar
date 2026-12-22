@@ -404,11 +404,7 @@ namespace K9.WebApplication.Services
                 }
                 else
                 {
-                    My.Mailer.SendEmail(
-                        subject,
-                        body,
-                        user.EmailAddress,
-                        user.FullName);
+                    _emailQueueService.SendEmailImmediatelyForUser(emailTemplate.Id, user.Id, subject, body, EEmailType.MembershipPromotion);
                 }
 
                 if (userPromotion.Id == 0)

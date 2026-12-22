@@ -82,6 +82,58 @@ namespace K9.WebApplication.Services
             AddEmailToQueue(emailTemplateId, userId, null, subject, body, type, scheduledOn, isTest);
         }
 
+        public void SendEmailImmediatelyForUser(int emailTemplateId, int userId, string subject, string body, EEmailType type = EEmailType.General)
+        {
+            var user = _usersRepository.Find(userId);
+            if (user == null)
+            {
+                _logger.Error($"EmailQueueService => SendEmailImmediatelyForUser => User not found. UserId: {userId}");
+                throw new Exception("User not found");
+            }
+
+            // Direct sends are recorded as completed attempts, never as pending queue work.
+            var item = new EmailQueueItem
+            {
+                Name = Guid.NewGuid().ToString(),
+                Type = type,
+                UserId = userId,
+                EmailTemplateId = emailTemplateId,
+                Subject = subject,
+                Body = body,
+                IsProcessed = true
+            };
+
+            try
+            {
+                _mailer.SendEmail(subject, body, user.EmailAddress, user.FullName,
+                    _smtpConfig.SmtpFromEmailAddress, _smtpConfig.SmtpFromDisplayName);
+                item.SentOn = DateTime.Now;
+                item.Result = "Success";
+            }
+            catch (Exception ex)
+            {
+                item.FailedAttemptCount = 1;
+                item.Result = $"Direct send failed: {ex.GetFullErrorMessage()}";
+                RecordDirectSend(item);
+                throw;
+            }
+
+            RecordDirectSend(item);
+        }
+
+        private void RecordDirectSend(EmailQueueItem item)
+        {
+            try
+            {
+                _emailQueueItemsRepository.Create(item);
+            }
+            catch (Exception ex)
+            {
+                // A history write failure must not trigger another SMTP attempt or mask an SMTP error.
+                _logger.Error($"EmailQueueService => RecordDirectSend => Could not record direct send outcome for template {item.EmailTemplateId}, UserId {item.UserId}, SentOn {item.SentOn}: {ex.GetFullErrorMessage()}");
+            }
+        }
+
         public void ProcessQueue()
         {
             var systemSettings = _systemSettingsRepository.List().FirstOrDefault() ?? new SystemSetting();

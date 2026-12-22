@@ -40,6 +40,7 @@ namespace K9.WebApplication.Tests.Unit.Services
             _contacts.Setup(e => e.Find(_contact.Id)).Returns(_contact);
             _contacts.Setup(e => e.Find(It.IsAny<Expression<Func<Contact, bool>>>()))
                 .Returns((Expression<Func<Contact, bool>> predicate) => new[] { _contact }.Where(predicate.Compile()).ToList());
+            _users.Setup(e => e.Find(_user.Id)).Returns(_user);
             _users.Setup(e => e.Find(It.IsAny<Expression<Func<User, bool>>>()))
                 .Returns((Expression<Func<User, bool>> predicate) => new[] { _user }.Where(predicate.Compile()).ToList());
             _templates.Setup(e => e.Find(1)).Returns(new EmailTemplate { Id = 1, Name = "Test template" });
@@ -267,6 +268,64 @@ namespace K9.WebApplication.Tests.Unit.Services
             Assert.False(item.ScheduledOn.HasValue);
             Assert.DoesNotContain("Retry limit reached", item.Result);
             _service.ProcessQueue();
+            VerifySend(Times.Once());
+        }
+
+        [Fact]
+        public void DirectSendRecordsSuccessImmediatelyWithoutQueueRetry()
+        {
+            _queue.Setup(e => e.Create(It.IsAny<EmailQueueItem>()))
+                .Callback<EmailQueueItem>(item => _items.Add(item));
+
+            _service.SendEmailImmediatelyForUser(1, _user.Id, "Subject", "Body");
+            _service.SendEmailImmediatelyForUser(1, _user.Id, "Subject", "Body");
+
+            Assert.Equal(2, _items.Count);
+            Assert.All(_items, item =>
+            {
+                Assert.Equal(1, item.EmailTemplateId);
+                Assert.Equal(_user.Id, item.UserId);
+                Assert.True(item.IsProcessed);
+                Assert.True(item.SentOn.HasValue);
+                Assert.Equal("Success", item.Result);
+                Assert.False(item.ScheduledOn.HasValue);
+                Assert.Equal(0, item.FailedAttemptCount);
+            });
+            _service.ProcessQueue();
+            VerifySend(Times.Exactly(2));
+        }
+
+        [Fact]
+        public void DirectSendRecordsFailureAndDoesNotRetry()
+        {
+            _queue.Setup(e => e.Create(It.IsAny<EmailQueueItem>()))
+                .Callback<EmailQueueItem>(item => _items.Add(item));
+            _mailer.Setup(e => e.SendEmail("Subject", "Body", _user.EmailAddress, It.IsAny<string>(),
+                    "sender@example.com", "NineStar", true, SecureSocketOptions.Auto, null))
+                .Throws(new SmtpCommandException(SmtpErrorCode.RecipientNotAccepted, (SmtpStatusCode)450, "4.2.0 Temporary failure"));
+
+            Assert.Throws<SmtpCommandException>(() =>
+                _service.SendEmailImmediatelyForUser(1, _user.Id, "Subject", "Body", EEmailType.MembershipPromotion));
+
+            var item = Assert.Single(_items);
+            Assert.Equal(EEmailType.MembershipPromotion, item.Type);
+            Assert.True(item.IsProcessed);
+            Assert.False(item.SentOn.HasValue);
+            Assert.False(item.ScheduledOn.HasValue);
+            Assert.Equal(1, item.FailedAttemptCount);
+            Assert.Contains("4.2.0 Temporary failure", item.Result);
+            _service.ProcessQueue();
+            VerifySend(Times.Once());
+        }
+
+        [Fact]
+        public void DirectSendDoesNotRepeatSmtpWhenHistoryWriteFails()
+        {
+            _queue.Setup(e => e.Create(It.IsAny<EmailQueueItem>()))
+                .Throws(new InvalidOperationException("Database unavailable"));
+
+            _service.SendEmailImmediatelyForUser(1, _user.Id, "Subject", "Body");
+
             VerifySend(Times.Once());
         }
 

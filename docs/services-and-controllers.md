@@ -47,6 +47,8 @@ Validation for this correction uses JavaScript syntax and mocked request/panel c
 
 ## Email queue and transport safeguards
 
+The marketing email checkbox uses the shared `Dictionary.AllowMarketingEmails` wording on registration and account settings. The wording refresh preserves existing stored preferences and checkbox behaviour. Registration currently preselects the checkbox; changing initial consent defaults requires a separate review and is not part of the wording refresh.
+
 Email confirmation screens reuse `Dictionary.CheckJunkFolder` for a short junk/spam-folder reminder (initial and resent activation OTP, password reset, promo code, membership and donation payments, support acknowledgement, consultation booking/scheduling, and individual template send confirmation). Do not show the reminder on the already-activated account branch or on screens without an expected email. Keep the copy resource-backed and do not treat it as a guarantee of delivery.
 
 General template sends reuse `EmailTemplateService.ParseForUser` with the loaded template and canonical Account unsubscribe endpoint. Admin template tests send immediately through the shared Mailer to the `SYSTEM` user's email address, including ordinary templates; tests bypass the queue and its retry schedule. Normal template and bulk campaign scheduling is unchanged. Queue deduplication matches the requested user or contact independently; the address overload forwards its scheduled delay. Membership promotions treat an empty active-membership set as free and still skip active paid members. Hangfire's interface-level `DisableConcurrentExecution` guard reduces overlapping queue executions; it does not make SMTP delivery exactly-once if process/database failure occurs after SMTP acceptance.

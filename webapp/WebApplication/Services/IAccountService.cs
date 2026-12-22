@@ -4,6 +4,7 @@ using K9.Base.WebApplication.Models;
 using K9.DataAccessLayer.Models;
 using K9.WebApplication.ViewModels;
 using System;
+using System.Collections.Generic;
 
 namespace K9.WebApplication.Services
 {
@@ -35,6 +36,7 @@ namespace K9.WebApplication.Services
         UserOTP GetAccountActivationOTP(Guid uniqueIdentifier);
         UserOTP GetOTPForUser(int userId);
         void ResendActivationCode(int userId);
+        List<ActivationRecoveryResultItem> RecoverActivations(string emailAddresses);
         void VerifyCode(int userId, int digit1, int digit2, int digit3, int digit4, int digit5, int digit6);
         void UnverifyCode(int userId, int digit1, int digit2, int digit3, int digit4, int digit5, int digit6);
 

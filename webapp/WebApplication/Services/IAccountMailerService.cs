@@ -7,6 +7,8 @@ namespace K9.WebApplication.Services
     {
         void SendActivationEmailToUser(UserAccount.RegisterModel model, UserOTP otp);
         void SendActivationEmailToUser(User user, UserOTP otp);
+        void SendActivationRecoveryEmail(User user, UserOTP otp);
+        void SendRegistrationRecoveryEmail(string emailAddress);
         void SendPasswordResetEmailToUser(UserAccount.PasswordResetRequestModel model, string token);
     }
 }

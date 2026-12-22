@@ -64,6 +64,34 @@ namespace K9.WebApplication.Services
             }
         }
 
+        public void SendActivationRecoveryEmail(User user, UserOTP otp)
+        {
+            var title = Globalisation.Dictionary.ActivationRecoveryEmailTitle;
+            var body = _emailTemplateService.ParseForUser(title, Globalisation.Dictionary.ActivationRecoveryEmail,
+                user, new
+                {
+                    ActivationCode = otp.SixDigitCode,
+                    AccountActivationUrl = My.UrlHelper.AbsoluteAction("AccountCreated", "Account",
+                        new { uniqueIdentifier = otp.UniqueIdentifier })
+                });
+
+            My.Mailer.SendEmail(title, body, user.EmailAddress, user.FullName);
+        }
+
+        public void SendRegistrationRecoveryEmail(string emailAddress)
+        {
+            var title = Globalisation.Dictionary.ActivationRecoveryEmailTitle;
+            var data = new { RegistrationUrl = My.UrlHelper.AbsoluteAction("Register", "Account") };
+            var contact = My.ContactsRepository.Find(e => e.EmailAddress == emailAddress).FirstOrDefault();
+            // A recovery notice is transactional; do not create a mailing-list contact just to send it.
+            var body = contact != null
+                ? _emailTemplateService.ParseForContact(title, Globalisation.Dictionary.RegistrationRecoveryEmail, contact, data)
+                : _emailTemplateService.Parse(title, Globalisation.Dictionary.RegistrationRecoveryEmail,
+                    string.Empty, $"mailto:{My.WebsiteConfiguration.SupportEmailAddress}", data);
+
+            My.Mailer.SendEmail(title, body, emailAddress, string.Empty);
+        }
+
         public void SendPasswordResetEmailToUser(UserAccount.PasswordResetRequestModel model, string token)
         {
             var resetPasswordLink = GetPasswordResetLink(model, token);

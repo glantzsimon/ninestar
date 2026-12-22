@@ -168,6 +168,38 @@ namespace K9.WebApplication.Controllers
             return View(model);
         }
 
+        [HttpGet]
+        [OutputCache(Duration = 0, NoStore = true, Location = System.Web.UI.OutputCacheLocation.None)]
+        [Route("recover-activations")]
+        public ActionResult RecoverActivations()
+        {
+            return View(new ActivationRecoveryViewModel
+            {
+                Results = TempData["ActivationRecoveryResults"] as System.Collections.Generic.List<ActivationRecoveryResultItem>
+            });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Route("recover-activations")]
+        public ActionResult RecoverActivations([Bind(Include = "EmailAddresses")] ActivationRecoveryViewModel model)
+        {
+            if (ModelState.IsValid)
+            {
+                try
+                {
+                    TempData["ActivationRecoveryResults"] = My.AccountService.RecoverActivations(model.EmailAddresses);
+                    return RedirectToAction("RecoverActivations");
+                }
+                catch (ArgumentException ex)
+                {
+                    ModelState.AddModelError("", ex.Message);
+                }
+            }
+
+            return View(model);
+        }
+
         [Route("test")]
         public ActionResult TestEmailTemplate(int id)
         {

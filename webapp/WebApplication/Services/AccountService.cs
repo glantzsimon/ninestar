@@ -13,6 +13,9 @@ using K9.WebApplication.ViewModels;
 using NLog;
 using System;
 using System.Linq;
+using System.Collections.Generic;
+using System.Net.Mail;
+using System.Text.RegularExpressions;
 using System.Web.Security;
 
 namespace K9.WebApplication.Services
@@ -670,6 +673,93 @@ namespace K9.WebApplication.Services
             var user = _userService.Find(userId);
             var otp = CreateAccountActivationOTP(userId, true);
             _accountMailerService.SendActivationEmailToUser(user, otp);
+        }
+
+        public List<ActivationRecoveryResultItem> RecoverActivations(string emailAddresses)
+        {
+            var addresses = Regex.Split(emailAddresses ?? string.Empty, @"[\s,;]+")
+                .Where(address => !string.IsNullOrWhiteSpace(address))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            if (addresses.Count > 100 || (emailAddresses?.Length ?? 0) > 20000)
+            {
+                throw new ArgumentException(Globalisation.Dictionary.ActivationRecoveryLimit);
+            }
+
+            var results = new List<ActivationRecoveryResultItem>();
+            foreach (var address in addresses)
+            {
+                var result = new ActivationRecoveryResultItem { EmailAddress = address };
+                results.Add(result);
+
+                if (!IsRecoveryEmailAddress(address))
+                {
+                    result.Result = Globalisation.Dictionary.ActivationRecoveryInvalid;
+                    continue;
+                }
+
+                try
+                {
+                    var normalizedAddress = address.ToLowerInvariant();
+                    var users = My.UsersRepository.Find(e => e.EmailAddress.ToLower() == normalizedAddress).ToList();
+                    if (!users.Any())
+                    {
+                        _accountMailerService.SendRegistrationRecoveryEmail(address);
+                        result.Result = Globalisation.Dictionary.ActivationRecoveryRegistrationSent;
+                        continue;
+                    }
+
+                    if (users.Count != 1)
+                    {
+                        result.Result = Globalisation.Dictionary.ActivationRecoveryManualReview;
+                        continue;
+                    }
+
+                    var user = users[0];
+                    if (user.IsActivated || My.Authentication.IsConfirmed(user.Username))
+                    {
+                        result.Result = Globalisation.Dictionary.ActivationRecoveryAlreadyActive;
+                        continue;
+                    }
+
+                    // Do not bypass the personal-information step or activate incomplete accounts.
+                    if (user.IsDeleted || user.IsSystemStandard || !My.Authentication.UserExists(user.Username) ||
+                        !My.UserInfosRepository.Find(e => e.UserId == user.Id).Any())
+                    {
+                        result.Result = Globalisation.Dictionary.ActivationRecoveryManualReview;
+                        continue;
+                    }
+
+                    var otp = CreateAccountActivationOTP(user.Id, true);
+                    _accountMailerService.SendActivationRecoveryEmail(user, otp);
+                    result.Result = Globalisation.Dictionary.ActivationRecoveryActivationSent;
+                }
+                catch (Exception ex)
+                {
+                    My.Logger.Error($"AccountService => RecoverActivations => Error: {ex.GetFullErrorMessage()}");
+                    result.Result = Globalisation.Dictionary.ActivationRecoverySendFailed;
+                }
+            }
+
+            return results;
+        }
+
+        private static bool IsRecoveryEmailAddress(string address)
+        {
+            if (address.Length > 254)
+                return false;
+
+            try
+            {
+                var mailAddress = new MailAddress(address);
+                return string.Equals(mailAddress.Address, address, StringComparison.OrdinalIgnoreCase) &&
+                       mailAddress.Host.Contains(".");
+            }
+            catch (FormatException)
+            {
+                return false;
+            }
         }
 
         public UserOTP CreateAccountActivationOTP(int userId, bool recreate = false)

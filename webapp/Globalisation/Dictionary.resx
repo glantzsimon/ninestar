@@ -14570,4 +14570,52 @@
   <data name="CheckJunkFolder" xml:space="preserve">
     <value>If you haven't received the email, please check your junk or spam folder.</value>
   </data>
+  <data name="ActivationRecovery" xml:space="preserve">
+    <value>Activation Recovery</value>
+  </data>
+  <data name="ActivationRecoveryAddresses" xml:space="preserve">
+    <value>Email Addresses</value>
+  </data>
+  <data name="ActivationRecoveryHelp" xml:space="preserve">
+    <value>Paste only email addresses of people whose registration or activation email failed. Separate addresses with commas, spaces or new lines (up to 100 per batch). Duplicates are ignored.</value>
+  </data>
+  <data name="ActivationRecoverySend" xml:space="preserve">
+    <value>Send Recovery Emails</value>
+  </data>
+  <data name="ActivationRecoveryLimit" xml:space="preserve">
+    <value>Please enter no more than 100 email addresses at a time.</value>
+  </data>
+  <data name="ActivationRecoveryInputLimit" xml:space="preserve">
+    <value>The list must be no longer than 20,000 characters.</value>
+  </data>
+  <data name="ActivationRecoveryInvalid" xml:space="preserve">
+    <value>Invalid email address</value>
+  </data>
+  <data name="ActivationRecoveryAlreadyActive" xml:space="preserve">
+    <value>Skipped – account already active</value>
+  </data>
+  <data name="ActivationRecoveryManualReview" xml:space="preserve">
+    <value>Skipped – incomplete or ambiguous account; review manually</value>
+  </data>
+  <data name="ActivationRecoveryActivationSent" xml:space="preserve">
+    <value>New activation code sent</value>
+  </data>
+  <data name="ActivationRecoveryRegistrationSent" xml:space="preserve">
+    <value>Registration recovery link sent</value>
+  </data>
+  <data name="ActivationRecoverySendFailed" xml:space="preserve">
+    <value>Sending failed; check the application log</value>
+  </data>
+  <data name="ActivationRecoveryEmailTitle" xml:space="preserve">
+    <value>Let's finish your 9 Star Ki registration</value>
+  </data>
+  <data name="ActivationRecoveryResults" xml:space="preserve">
+    <value>Recovery Results</value>
+  </data>
+  <data name="ActivationRecoveryEmail" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>emailtemplates\en-gb\tocustomer\activationrecoveryemail.htm;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;utf-8</value>
+  </data>
+  <data name="RegistrationRecoveryEmail" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>emailtemplates\en-gb\tocustomer\registrationrecoveryemail.htm;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;utf-8</value>
+  </data>
 </root>

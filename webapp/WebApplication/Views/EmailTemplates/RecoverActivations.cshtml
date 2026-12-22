@@ -1,0 +1,48 @@
+@using K9.Base.WebApplication.Helpers
+@model K9.WebApplication.ViewModels.ActivationRecoveryViewModel
+@{
+    ViewBag.Title = Dictionary.ActivationRecovery;
+    Layout = "../Shared/_LayoutForm.cshtml";
+    ViewBag.TitleTag = "text-center";
+}
+
+@if (Model.Results == null)
+{
+    <p>@Dictionary.ActivationRecoveryHelp</p>
+    using (Html.BeginForm("RecoverActivations", "EmailTemplates", FormMethod.Post))
+    {
+        using (Html.BeginBootstrapForm())
+        {
+            @Html.BootstrapEditorFor(m => m.EmailAddresses)
+            <hr />
+            @Html.BootstrapButton(Dictionary.ActivationRecoverySend, EButtonType.Submit, "fa-envelope")
+            @Html.BootstrapBackToListButton()
+        }
+    }
+}
+else
+{
+    <h4>@Dictionary.ActivationRecoveryResults</h4>
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>@Dictionary.EmailAddressLabel</th>
+                    <th>@Dictionary.ResultLabel</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var result in Model.Results)
+                {
+                    <tr>
+                        <td>@result.EmailAddress</td>
+                        <td>@result.Result</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <hr />
+    @Html.BootstrapActionLinkButton(Dictionary.ActivationRecovery, "RecoverActivations", "EmailTemplates")
+    @Html.BootstrapBackToListButton()
+}

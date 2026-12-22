@@ -44,6 +44,8 @@
 
                         <li class="@ViewContext.GetActiveClass("Index", "EmailTemplates") sub-item"><a href="@Url.Action("Index", "EmailTemplates")">@Dictionary.EmailTemplates</a></li>
 
+                        <li class="@ViewContext.GetActiveClass("RecoverActivations", "EmailTemplates") sub-item"><a href="@Url.Action("RecoverActivations", "EmailTemplates")">@Dictionary.ActivationRecovery</a></li>
+
                         <li class="@ViewContext.GetActiveClass("Index", "MailingLists") sub-item"><a href="@Url.Action("Index", "MailingLists")">@Dictionary.MailingLists</a></li>
 
                         <li class="@ViewContext.GetActiveClass("Index", "EmailQueue") sub-item"><a href="@Url.Action("Index", "EmailQueue")">@Dictionary.EmailQueue</a></li>

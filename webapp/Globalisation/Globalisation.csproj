@@ -3446,6 +3446,8 @@
     <Content Include="EmailTemplates\en-gb\ToCustomer\DonationThankYouEmail.htm" />
     <Content Include="EmailTemplates\en-gb\ToCustomer\PasswordResetEmail.htm" />
     <Content Include="EmailTemplates\en-gb\ToCustomer\AccountActivationEmail.htm" />
+    <Content Include="EmailTemplates\en-gb\ToCustomer\ActivationRecoveryEmail.htm" />
+    <Content Include="EmailTemplates\en-gb\ToCustomer\RegistrationRecoveryEmail.htm" />
     <Content Include="Articles\en-gb\CompatibilityMetaDescription.htm" />
     <Content Include="Energies\General\en-gb\SurfaceEnergyDescription.htm" />
     <Content Include="Energies\General\en-gb\CharacterEnergyDescription.htm" />

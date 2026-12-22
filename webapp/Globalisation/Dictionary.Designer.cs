@@ -57665,5 +57665,150 @@ namespace K9.Globalisation {
                 return ResourceManager.GetString("YouthfulFollyTitle", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Activation Recovery.
+        /// </summary>
+        public static string ActivationRecovery {
+            get {
+                return ResourceManager.GetString("ActivationRecovery", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Email Addresses.
+        /// </summary>
+        public static string ActivationRecoveryAddresses {
+            get {
+                return ResourceManager.GetString("ActivationRecoveryAddresses", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Paste only email addresses of people whose registration or activation email failed. Separate addresses with commas, spaces or new lines (up to 100 per batch). Duplicates are ignored..
+        /// </summary>
+        public static string ActivationRecoveryHelp {
+            get {
+                return ResourceManager.GetString("ActivationRecoveryHelp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send Recovery Emails.
+        /// </summary>
+        public static string ActivationRecoverySend {
+            get {
+                return ResourceManager.GetString("ActivationRecoverySend", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Please enter no more than 100 email addresses at a time..
+        /// </summary>
+        public static string ActivationRecoveryLimit {
+            get {
+                return ResourceManager.GetString("ActivationRecoveryLimit", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The list must be no longer than 20,000 characters..
+        /// </summary>
+        public static string ActivationRecoveryInputLimit {
+            get {
+                return ResourceManager.GetString("ActivationRecoveryInputLimit", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid email address.
+        /// </summary>
+        public static string ActivationRecoveryInvalid {
+            get {
+                return ResourceManager.GetString("ActivationRecoveryInvalid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Skipped – account already active.
+        /// </summary>
+        public static string ActivationRecoveryAlreadyActive {
+            get {
+                return ResourceManager.GetString("ActivationRecoveryAlreadyActive", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Skipped – incomplete or ambiguous account; review manually.
+        /// </summary>
+        public static string ActivationRecoveryManualReview {
+            get {
+                return ResourceManager.GetString("ActivationRecoveryManualReview", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New activation code sent.
+        /// </summary>
+        public static string ActivationRecoveryActivationSent {
+            get {
+                return ResourceManager.GetString("ActivationRecoveryActivationSent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Registration recovery link sent.
+        /// </summary>
+        public static string ActivationRecoveryRegistrationSent {
+            get {
+                return ResourceManager.GetString("ActivationRecoveryRegistrationSent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sending failed; check the application log.
+        /// </summary>
+        public static string ActivationRecoverySendFailed {
+            get {
+                return ResourceManager.GetString("ActivationRecoverySendFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Let&apos;s finish your 9 Star Ki registration.
+        /// </summary>
+        public static string ActivationRecoveryEmailTitle {
+            get {
+                return ResourceManager.GetString("ActivationRecoveryEmailTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Recovery Results.
+        /// </summary>
+        public static string ActivationRecoveryResults {
+            get {
+                return ResourceManager.GetString("ActivationRecoveryResults", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to the registration recovery email template.
+        /// </summary>
+        public static string ActivationRecoveryEmail {
+            get {
+                return ResourceManager.GetString("ActivationRecoveryEmail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to the registration recovery email template.
+        /// </summary>
+        public static string RegistrationRecoveryEmail {
+            get {
+                return ResourceManager.GetString("RegistrationRecoveryEmail", resourceCulture);
+            }
+        }
+        
     }
 }

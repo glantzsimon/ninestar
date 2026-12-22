@@ -727,6 +727,7 @@
     <Compile Include="ViewModels\EmailPromoCodeViewModel.cs" />
     <Compile Include="ViewModels\NineStarKiAjaxModel.cs" />
     <Compile Include="ViewModels\RegisterViewModel.cs" />
+    <Compile Include="ViewModels\ActivationRecoveryViewModel.cs" />
     <Compile Include="ViewModels\ArchiveItemViewModel.cs" />
     <Compile Include="Models\MembershipModel.cs" />
     <Compile Include="ViewModels\PurchaseCreditsViewModel.cs" />
@@ -1833,6 +1834,7 @@
     <Content Include="Views\EmailTemplates\_DynamicFields.cshtml" />
     <Content Include="Views\Membership\AlreadySubscribed.cshtml" />
     <Content Include="Views\EmailTemplates\SendToUser.cshtml" />
+    <Content Include="Views\EmailTemplates\RecoverActivations.cshtml" />
     <Content Include="Views\Shared\EditorTemplates\MailingList.cshtml" />
     <Content Include="Views\EmailTemplates\SendToMailingList.cshtml" />
     <Content Include="Views\EmailTemplates\SendEmailTemplateSuccess.cshtml" />

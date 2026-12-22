@@ -299,7 +299,7 @@ namespace K9.WebApplication.Tests.Unit.Services
         public void DirectSendRecordsFailureAndDoesNotRetry()
         {
             _queue.Setup(e => e.Create(It.IsAny<EmailQueueItem>()))
-                .Callback<EmailQueueItem>(item => _items.Add(item));
+                .Callback<EmailQueueItem>(i => _items.Add(i));
             _mailer.Setup(e => e.SendEmail("Subject", "Body", _user.EmailAddress, It.IsAny<string>(),
                     "sender@example.com", "NineStar", true, SecureSocketOptions.Auto, null))
                 .Throws(new SmtpCommandException(SmtpErrorCode.RecipientNotAccepted, (SmtpStatusCode)450, "4.2.0 Temporary failure"));

@@ -329,9 +329,83 @@ namespace K9.WebApplication.Tests.Unit.Services
             VerifySend(Times.Once());
         }
 
+        [Theory]
+        [InlineData(EEmailType.General, 60, -1)]
+        [InlineData(EEmailType.General, 8, null)]
+        [InlineData(EEmailType.General, 9, -8)]
+        [InlineData(EEmailType.MembershipPromotion, 31, -1)]
+        [InlineData(EEmailType.MembershipPromotion, 30, -8)]
+        public void ExpiredQueuedEmailsAreRecordedWithoutSending(EEmailType type, int ageDays, int? scheduledDays)
+        {
+            var item = AddPendingUserEmail(type);
+            item.CreatedOn = DateTime.Now.AddDays(-ageDays);
+            item.ScheduledOn = scheduledDays.HasValue ? DateTime.Now.AddDays(scheduledDays.Value) : (DateTime?)null;
+            var scheduledOn = item.ScheduledOn;
+            item.FailedAttemptCount = 2;
+
+            _service.ProcessQueue();
+            _service.ProcessQueue();
+
+            VerifySend(Times.Never());
+            Assert.True(item.IsProcessed);
+            Assert.False(item.SentOn.HasValue);
+            Assert.StartsWith("Expired:", item.Result);
+            Assert.Equal(2, item.FailedAttemptCount);
+            Assert.Equal(scheduledOn, item.ScheduledOn);
+            _queue.Verify(e => e.Update(item), Times.Once);
+        }
+
+        [Fact]
+        public void UndatedQueueItemIsNotSent()
+        {
+            var item = AddPendingUserEmail(EEmailType.General);
+            item.CreatedOn = null;
+
+            _service.ProcessQueue();
+
+            VerifySend(Times.Never());
+            Assert.True(item.IsProcessed);
+            Assert.False(item.SentOn.HasValue);
+            Assert.Contains("no creation or scheduled date", item.Result);
+        }
+
+        [Fact]
+        public void MembershipReminderScheduled22DaysAheadStillSendsWhenDue()
+        {
+            var item = AddPendingUserEmail(EEmailType.MembershipPromotion);
+            item.CreatedOn = DateTime.Now.AddDays(-22);
+            item.ScheduledOn = DateTime.Now.AddMinutes(-1);
+
+            _service.ProcessQueue();
+
+            VerifySend(Times.Once());
+            Assert.True(item.IsProcessed && item.SentOn.HasValue);
+        }
+
+        [Fact]
+        public void FutureScheduledEmailAndCompletedHistoryRemainUntouched()
+        {
+            var future = AddPendingUserEmail(EEmailType.MembershipPromotion);
+            future.ScheduledOn = DateTime.Now.AddDays(22);
+            var sent = AddPendingUserEmail(EEmailType.General);
+            sent.Id = 2;
+            sent.CreatedOn = DateTime.Now.AddYears(-1);
+            sent.SentOn = sent.CreatedOn;
+            var processed = AddPendingUserEmail(EEmailType.General);
+            processed.Id = 3;
+            processed.CreatedOn = sent.CreatedOn;
+            processed.IsProcessed = true;
+
+            _service.ProcessQueue();
+
+            VerifySend(Times.Never());
+            _queue.Verify(e => e.Update(It.IsAny<EmailQueueItem>()), Times.Never());
+            Assert.False(future.IsProcessed);
+        }
+
         private EmailQueueItem AddPendingUserEmail(EEmailType type)
         {
-            var item = new EmailQueueItem { Id = 1, EmailTemplateId = 1, UserId = _user.Id, Type = type, Subject = "Subject", Body = "Body" };
+            var item = new EmailQueueItem { Id = 1, EmailTemplateId = 1, UserId = _user.Id, Type = type, Subject = "Subject", Body = "Body", CreatedOn = DateTime.Now };
             _items.Add(item);
             return item;
         }

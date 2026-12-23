@@ -18,6 +18,8 @@ namespace K9.WebApplication.Services
     {
         private static readonly int[] RetryDelayMinutes = { 10, 30, 120, 360 };
         private const int MaxFailedAttempts = 5;
+        private const int MaxOverdueDays = 7;
+        private const int MaxQueueAgeDays = 30;
 
         private readonly IRepository<EmailQueueItem> _emailQueueItemsRepository;
         private readonly IRepository<User> _usersRepository;
@@ -170,6 +172,14 @@ namespace K9.WebApplication.Services
                     {
                         try
                         {
+                            var expiryReason = GetExpiryReason(emailQueueItem, DateTime.Now);
+                            if (expiryReason != null)
+                            {
+                                _logger.Info($"EmailQueueService => ProcessQueue => {expiryReason} => mailId: {emailQueueItem.Id}");
+                                MarkEmailAsProcessed(emailQueueItem, expiryReason);
+                                continue;
+                            }
+
                             if (!emailQueueItem.UserId.HasValue && !emailQueueItem.ContactId.HasValue)
                             {
                                 var error =
@@ -275,6 +285,23 @@ namespace K9.WebApplication.Services
                     }
                 }
             }
+        }
+
+        private static string GetExpiryReason(EmailQueueItem email, DateTime now)
+        {
+            // ScheduledOn can move on retry. The creation-date limit prevents old campaigns
+            // from becoming eligible again, while allowing the existing 22-day reminders.
+            if (email.CreatedOn.HasValue && email.CreatedOn.Value <= now.AddDays(-MaxQueueAgeDays))
+                return $"Expired: queued at least {MaxQueueAgeDays} days ago. Email not sent.";
+
+            var dueOn = email.ScheduledOn ?? email.CreatedOn;
+            if (!dueOn.HasValue)
+                return "Expired: no creation or scheduled date available. Email not sent.";
+
+            if (dueOn.Value <= now.AddDays(-MaxOverdueDays))
+                return $"Expired: at least {MaxOverdueDays} days overdue. Email not sent.";
+
+            return null;
         }
 
         private void RecordFailedAttempt(EmailQueueItem email, string error, bool permanentRecipientFailure)

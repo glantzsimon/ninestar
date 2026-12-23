@@ -1,5 +1,6 @@
 ﻿using K9.DataAccessLayer.Models;
 using System.Collections.Generic;
+using K9.WebApplication.ViewModels;
 
 namespace K9.WebApplication.Services
 {
@@ -13,5 +14,6 @@ namespace K9.WebApplication.Services
         int ImportContactsFromDonations(IEnumerable<Donation> donations);
         void EnableMarketingEmails(string externalId, bool value = true);
         bool AreMarketingEmailsEnableForContact(int id);
+        List<UnreachableEmailResultItem> UnsubscribeUnreachableEmails(string emailAddresses);
     }
 }

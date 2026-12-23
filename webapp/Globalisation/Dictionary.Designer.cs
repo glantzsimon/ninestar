@@ -57810,5 +57810,87 @@ namespace K9.Globalisation {
             }
         }
         
+
+        /// <summary>
+        ///   Looks up a localized string similar to Unreachable Emails.
+        /// </summary>
+        public static string UnreachableEmails {
+            get {
+                return ResourceManager.GetString("UnreachableEmails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Paste email addresses that have permanently bounced, separated by commas, spaces or new lines (up to 100 per batch). Matching users and contacts will be unsubscribed from marketing emails. Accounts and membership history are not deleted..
+        /// </summary>
+        public static string UnreachableEmailsHelp {
+            get {
+                return ResourceManager.GetString("UnreachableEmailsHelp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unsubscribe Addresses.
+        /// </summary>
+        public static string UnreachableEmailsUnsubscribe {
+            get {
+                return ResourceManager.GetString("UnreachableEmailsUnsubscribe", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unsubscribe Results.
+        /// </summary>
+        public static string UnreachableEmailsResults {
+            get {
+                return ResourceManager.GetString("UnreachableEmailsResults", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unsubscribed from marketing emails.
+        /// </summary>
+        public static string UnreachableEmailsUpdated {
+            get {
+                return ResourceManager.GetString("UnreachableEmailsUpdated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Already unsubscribed.
+        /// </summary>
+        public static string UnreachableEmailsAlreadyUnsubscribed {
+            get {
+                return ResourceManager.GetString("UnreachableEmailsAlreadyUnsubscribed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No matching user or contact.
+        /// </summary>
+        public static string UnreachableEmailsNotFound {
+            get {
+                return ResourceManager.GetString("UnreachableEmailsNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Skipped – protected system account or contact.
+        /// </summary>
+        public static string UnreachableEmailsProtected {
+            get {
+                return ResourceManager.GetString("UnreachableEmailsProtected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Update failed or incomplete; check the application log and retry.
+        /// </summary>
+        public static string UnreachableEmailsUpdateFailed {
+            get {
+                return ResourceManager.GetString("UnreachableEmailsUpdateFailed", resourceCulture);
+            }
+        }
+        
     }
 }

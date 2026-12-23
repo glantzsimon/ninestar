@@ -728,6 +728,8 @@
     <Compile Include="ViewModels\NineStarKiAjaxModel.cs" />
     <Compile Include="ViewModels\RegisterViewModel.cs" />
     <Compile Include="ViewModels\ActivationRecoveryViewModel.cs" />
+    <Compile Include="ViewModels\UnreachableEmailsViewModel.cs" />
+    <Compile Include="Helpers\EmailAddressBatch.cs" />
     <Compile Include="ViewModels\ArchiveItemViewModel.cs" />
     <Compile Include="Models\MembershipModel.cs" />
     <Compile Include="ViewModels\PurchaseCreditsViewModel.cs" />
@@ -1835,6 +1837,7 @@
     <Content Include="Views\Membership\AlreadySubscribed.cshtml" />
     <Content Include="Views\EmailTemplates\SendToUser.cshtml" />
     <Content Include="Views\EmailTemplates\RecoverActivations.cshtml" />
+    <Content Include="Views\EmailTemplates\UnreachableEmails.cshtml" />
     <Content Include="Views\Shared\EditorTemplates\MailingList.cshtml" />
     <Content Include="Views\EmailTemplates\SendToMailingList.cshtml" />
     <Content Include="Views\EmailTemplates\SendEmailTemplateSuccess.cshtml" />

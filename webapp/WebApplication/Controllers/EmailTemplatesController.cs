@@ -200,6 +200,39 @@ namespace K9.WebApplication.Controllers
             return View(model);
         }
 
+        [HttpGet]
+        [OutputCache(Duration = 0, NoStore = true, Location = System.Web.UI.OutputCacheLocation.None)]
+        [Route("unreachable-emails")]
+        public ActionResult UnreachableEmails()
+        {
+            return View(new UnreachableEmailsViewModel
+            {
+                Results = TempData["UnreachableEmailResults"] as System.Collections.Generic.List<UnreachableEmailResultItem>
+            });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [OutputCache(Duration = 0, NoStore = true, Location = System.Web.UI.OutputCacheLocation.None)]
+        [Route("unreachable-emails")]
+        public ActionResult UnreachableEmails([Bind(Include = "EmailAddresses")] UnreachableEmailsViewModel model)
+        {
+            if (ModelState.IsValid)
+            {
+                try
+                {
+                    TempData["UnreachableEmailResults"] = My.ContactService.UnsubscribeUnreachableEmails(model.EmailAddresses);
+                    return RedirectToAction("UnreachableEmails");
+                }
+                catch (ArgumentException ex)
+                {
+                    ModelState.AddModelError("", ex.Message);
+                }
+            }
+
+            return View(model);
+        }
+
         [Route("test")]
         public ActionResult TestEmailTemplate(int id)
         {

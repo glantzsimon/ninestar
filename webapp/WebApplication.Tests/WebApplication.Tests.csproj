@@ -304,6 +304,7 @@
     <Compile Include="Unit\Services\GoogleCalendarServiceTests.cs" />
     <Compile Include="Unit\Services\EmailQueueServiceTests.cs" />
     <Compile Include="Unit\Services\ActivationRecoveryTests.cs" />
+    <Compile Include="Unit\Services\UnreachableEmailsTests.cs" />
     <Compile Include="Unit\Services\MailerTransportTests.cs" />
     <Compile Include="Unit\Services\ServicePerformanceTests.cs" />
     <Compile Include="Unit\Controllers\ApiCacheSafetyTests.cs" />

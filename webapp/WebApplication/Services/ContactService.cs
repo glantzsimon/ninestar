@@ -1,6 +1,8 @@
 ﻿using K9.DataAccessLayer.Models;
 using K9.SharedLibrary.Extensions;
 using K9.WebApplication.Packages;
+using K9.WebApplication.ViewModels;
+using K9.WebApplication.Helpers;
 using NLog;
 using System;
 using System.Collections.Generic;
@@ -125,6 +127,73 @@ namespace K9.WebApplication.Services
                     }
                 }
             }
+        }
+
+        public List<UnreachableEmailResultItem> UnsubscribeUnreachableEmails(string emailAddresses)
+        {
+            var addresses = EmailAddressBatch.Parse(emailAddresses);
+            var results = new List<UnreachableEmailResultItem>();
+
+            foreach (var address in addresses)
+            {
+                var result = new UnreachableEmailResultItem { EmailAddress = address };
+                results.Add(result);
+
+                if (!EmailAddressBatch.IsValid(address))
+                {
+                    result.Result = Globalisation.Dictionary.ActivationRecoveryInvalid;
+                    continue;
+                }
+
+                try
+                {
+                    var normalizedAddress = address.ToLowerInvariant();
+                    var users = My.UsersRepository.Find(e => !e.IsDeleted && e.EmailAddress != null &&
+                        e.EmailAddress.ToLower() == normalizedAddress).ToList();
+                    var contacts = My.ContactsRepository.Find(e => !e.IsDeleted && e.EmailAddress != null &&
+                        e.EmailAddress.ToLower() == normalizedAddress).ToList();
+
+                    if (!users.Any() && !contacts.Any())
+                    {
+                        result.Result = Globalisation.Dictionary.UnreachableEmailsNotFound;
+                        continue;
+                    }
+
+                    if (users.Any(u => u.IsSystemStandard || string.Equals(u.Username, "SYSTEM", StringComparison.OrdinalIgnoreCase)) ||
+                        contacts.Any(c => c.IsSystemStandard))
+                    {
+                        result.Result = Globalisation.Dictionary.UnreachableEmailsProtected;
+                        continue;
+                    }
+
+                    // Preserve all user, contact, membership and email history; only change mailing preferences.
+                    var changed = false;
+                    foreach (var user in users.Where(u => !u.IsUnsubscribed))
+                    {
+                        user.IsUnsubscribed = true;
+                        My.UsersRepository.Update(user);
+                        changed = true;
+                    }
+
+                    foreach (var contact in contacts.Where(c => !c.IsUnsubscribed))
+                    {
+                        contact.IsUnsubscribed = true;
+                        My.ContactsRepository.Update(contact);
+                        changed = true;
+                    }
+
+                    result.Result = changed
+                        ? Globalisation.Dictionary.UnreachableEmailsUpdated
+                        : Globalisation.Dictionary.UnreachableEmailsAlreadyUnsubscribed;
+                }
+                catch (Exception ex)
+                {
+                    My.Logger.Error($"ContactService => UnsubscribeUnreachableEmails => {ex.GetFullErrorMessage()}");
+                    result.Result = Globalisation.Dictionary.UnreachableEmailsUpdateFailed;
+                }
+            }
+
+            return results;
         }
 
         public bool AreMarketingEmailsEnableForContact(int id)

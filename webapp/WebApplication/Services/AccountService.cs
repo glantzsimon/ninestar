@@ -14,8 +14,6 @@ using NLog;
 using System;
 using System.Linq;
 using System.Collections.Generic;
-using System.Net.Mail;
-using System.Text.RegularExpressions;
 using System.Web.Security;
 
 namespace K9.WebApplication.Services
@@ -677,15 +675,7 @@ namespace K9.WebApplication.Services
 
         public List<ActivationRecoveryResultItem> RecoverActivations(string emailAddresses)
         {
-            var addresses = Regex.Split(emailAddresses ?? string.Empty, @"[\s,;]+")
-                .Where(address => !string.IsNullOrWhiteSpace(address))
-                .Distinct(StringComparer.OrdinalIgnoreCase)
-                .ToList();
-
-            if (addresses.Count > 100 || (emailAddresses?.Length ?? 0) > 20000)
-            {
-                throw new ArgumentException(Globalisation.Dictionary.ActivationRecoveryLimit);
-            }
+            var addresses = Helpers.EmailAddressBatch.Parse(emailAddresses);
 
             var results = new List<ActivationRecoveryResultItem>();
             foreach (var address in addresses)
@@ -693,7 +683,7 @@ namespace K9.WebApplication.Services
                 var result = new ActivationRecoveryResultItem { EmailAddress = address };
                 results.Add(result);
 
-                if (!IsRecoveryEmailAddress(address))
+                if (!Helpers.EmailAddressBatch.IsValid(address))
                 {
                     result.Result = Globalisation.Dictionary.ActivationRecoveryInvalid;
                     continue;
@@ -743,23 +733,6 @@ namespace K9.WebApplication.Services
             }
 
             return results;
-        }
-
-        private static bool IsRecoveryEmailAddress(string address)
-        {
-            if (address.Length > 254)
-                return false;
-
-            try
-            {
-                var mailAddress = new MailAddress(address);
-                return string.Equals(mailAddress.Address, address, StringComparison.OrdinalIgnoreCase) &&
-                       mailAddress.Host.Contains(".");
-            }
-            catch (FormatException)
-            {
-                return false;
-            }
         }
 
         public UserOTP CreateAccountActivationOTP(int userId, bool recreate = false)

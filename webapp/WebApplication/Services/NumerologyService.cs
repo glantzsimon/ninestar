@@ -96,16 +96,24 @@ namespace K9.WebApplication.Services
 
         public NumerologyCodeDetails CalculateCurrentYearCode(PersonModel person, int? offset = null)
         {
+            return CalculateCurrentYearCode(person, offset, DateTime.Today);
+        }
+
+        private NumerologyCodeDetails CalculateCurrentYearCode(PersonModel person, int? offset, DateTime today)
+        {
             var birthCode = CalculateBirthCode(person).NumerologyCode;
-            var year = person.DateOfBirth.Year + person.YearsOld;
+            // Preserve PersonModel.YearsOld's existing calculation for the supplied reference date.
+            var yearsOld = today.Year - person.DateOfBirth.Year -
+                (today.DayOfYear < person.DateOfBirth.DayOfYear ? 1 : 0);
+            var year = person.DateOfBirth.Year + yearsOld;
             // Add the person’s years-old to the birth code and adjust modulus 9
-            var result = (ENumerologyCode)(((int)birthCode + person.YearsOld) % 9);
+            var result = (ENumerologyCode)(((int)birthCode + yearsOld) % 9);
             if ((int)result == 0)
             {
                 result = (ENumerologyCode)1;
             }
             var yearEndDate = GetYearEndDate(result, year);
-            if (yearEndDate < DateTime.Today)
+            if (yearEndDate < today)
             {
                 result = result.Increment();
             }
@@ -114,23 +122,26 @@ namespace K9.WebApplication.Services
             {
                 NumerologyCode = result,
                 Title = "Current Year",
-                StartDate = GetYearStartDate(result),
-                EndDate = GetYearEndDate(result),
+                StartDate = GetYearStartDate(result, today.Year),
+                EndDate = GetYearEndDate(result, today.Year),
                 ShowDates = true
             };
         }
 
         public NumerologyCodeDetails CalculateCurrentMonth(PersonModel person, int? offset = null)
         {
-            var monthCodes = CalculateMonthlyPlannerCodes(person);
-            var currentModel = monthCodes.FirstOrDefault(e => e.IsCurrent);
-            if (currentModel == null)
-            {
-                return null;
-            }
-            var code = AdjustCode(currentModel.NumerologyCode, offset);
-            var activeMonth = monthCodes.FirstOrDefault(e => e.NumerologyCode == code);
-            return activeMonth == null ? null : new NumerologyCodeDetails
+            return CalculateCurrentMonth(person, offset, DateTime.Today);
+        }
+
+        public NumerologyCodeDetails CalculateCurrentMonth(PersonModel person, int? offset, DateTime today)
+        {
+            var monthCodes = CalculateMonthlyPlannerCodes(person, today);
+            var currentModel = monthCodes.Single(e => e.IsCurrentOn(today));
+            // A twelve-month planner repeats some codes. Select the actual period by its offset.
+            // Retain the existing wrapped-code fallback for callers outside the displayed range.
+            var activeMonth = monthCodes.FirstOrDefault(e => e.Offset == (offset ?? 0)) ??
+                monthCodes.First(e => e.NumerologyCode == AdjustCode(currentModel.NumerologyCode, offset));
+            return new NumerologyCodeDetails
             {
                 NumerologyCode = activeMonth.NumerologyCode,
                 Title = "Current Month",
@@ -162,49 +173,56 @@ namespace K9.WebApplication.Services
 
         public List<NumerologyPlannerModel> CalculateMonthlyPlannerCodes(PersonModel person)
         {
+            return CalculateMonthlyPlannerCodes(person, DateTime.Today);
+        }
+
+        public List<NumerologyPlannerModel> CalculateMonthlyPlannerCodes(PersonModel person, DateTime today)
+        {
+            today = today.Date;
             var items = new List<NumerologyPlannerModel>();
-            var yearEnergy = CalculateCurrentYearCode(person);
+            var yearEnergy = CalculateCurrentYearCode(person, null, today);
             int monthEnergy = yearEnergy.CodeNumber - 6;
             if (monthEnergy < 1)
             {
                 monthEnergy = 9 + monthEnergy;
             }
 
-            NumerologyPlannerModel currentMonthModel = null;
+            var januaryEnergy = (ENumerologyCode)monthEnergy;
+            // January's cycle begins in December. Move the entire 12-month window on its
+            // actual start date rather than waiting for the Gregorian New Year.
+            var year = today.Year;
+            var nextJanuary = GetMonthStartDate(januaryEnergy, new DateTime(year + 1, 1, 1));
+            if (today >= nextJanuary)
+            {
+                year++;
+                nextJanuary = GetMonthStartDate(januaryEnergy, new DateTime(year + 1, 1, 1));
+            }
+
             for (int i = 0; i < 12; i++)
             {
-                var monthNumber = i + 1;
-                var startDate = GetMonthStartDate((ENumerologyCode)monthEnergy, monthNumber);
-                var endDate = GetMonthEndDate((ENumerologyCode)monthEnergy, monthNumber);
+                var nominalMonth = new DateTime(year, i + 1, 1);
+                var energy = (ENumerologyCode)monthEnergy;
+                var startDate = GetMonthStartDate(energy, nominalMonth);
+                // Within the year the existing end date is the next cycle's start.
+                // December instead ends at the next January's actual anchored start.
+                var endDate = i == 11 ? nextJanuary : GetMonthEndDate(energy, nominalMonth);
 
-                var model = new NumerologyPlannerModel
+                items.Add(new NumerologyPlannerModel
                 {
-                    NumerologyCode = (ENumerologyCode)monthEnergy,
+                    NumerologyCode = energy,
                     StartDate = startDate,
-                    EndDate = endDate,
-                    Offset = 0 // temporary; will be set below
-                };
+                    EndDate = endDate
+                });
 
-                items.Add(model);
-
-                if (DateTime.Today >= startDate && DateTime.Today <= endDate)
-                {
-                    currentMonthModel = model;
-                }
-
-                // Increment month energy using the provided extension
-                var en = (ENumerologyCode)monthEnergy;
-                monthEnergy = (int)en.Increment();
+                monthEnergy = (int)energy.Increment();
             }
 
-            if (currentMonthModel != null)
-            {
-                int currentIndex = items.IndexOf(currentMonthModel);
-                for (int i = 0; i < items.Count; i++)
-                {
-                    items[i].Offset = i - currentIndex;
-                }
-            }
+            var currentIndex = items.FindIndex(e => e.IsCurrentOn(today));
+            if (currentIndex < 0)
+                throw new InvalidOperationException("Numerology monthly planner does not cover the reference date.");
+
+            for (int i = 0; i < items.Count; i++)
+                items[i].Offset = i - currentIndex;
 
             return items;
         }
@@ -374,8 +392,9 @@ namespace K9.WebApplication.Services
 
         public NumerologyForecast GetMonthlyForecast(PersonModel person, int? offset = 0)
         {
-            var yearEnergy = CalculateCurrentYearCode(person);
-            var currentMonth = CalculateCurrentMonth(person, offset);
+            var today = DateTime.Today;
+            var yearEnergy = CalculateCurrentYearCode(person, null, today);
+            var currentMonth = CalculateCurrentMonth(person, offset, today);
             var x = CalculateNumerology(yearEnergy.CodeNumber + currentMonth.CodeNumber);
             return new NumerologyForecast
             {
@@ -388,8 +407,9 @@ namespace K9.WebApplication.Services
 
         public NumerologyForecast GetDailyForecast(PersonModel person, int? offset = 0)
         {
-            var monthEnergy = CalculateCurrentMonth(person);
-            var x = CalculateNumerology(DateTime.Today.Day + (offset ?? 0));
+            var today = DateTime.Today;
+            var monthEnergy = CalculateCurrentMonth(person, null, today);
+            var x = CalculateNumerology(today.Day + (offset ?? 0));
             return new NumerologyForecast
             {
                 ChartCode = monthEnergy.NumerologyCode,
@@ -400,9 +420,8 @@ namespace K9.WebApplication.Services
 
         #region Private Helper Methods
 
-        private DateTime GetMonthStartDate(ENumerologyCode energy, int month)
+        private DateTime GetMonthStartDate(ENumerologyCode energy, DateTime firstOfMonth)
         {
-            var firstOfMonth = new DateTime(DateTime.Now.Year, month, 1);
             var previousMonth = firstOfMonth.AddMonths(-1);
             switch (energy)
             {
@@ -425,9 +444,8 @@ namespace K9.WebApplication.Services
             }
         }
 
-        private DateTime GetMonthEndDate(ENumerologyCode energy, int month)
+        private DateTime GetMonthEndDate(ENumerologyCode energy, DateTime firstOfMonth)
         {
-            var firstOfMonth = new DateTime(DateTime.Now.Year, month, 1);
             switch (energy)
             {
                 case ENumerologyCode.Pioneer:

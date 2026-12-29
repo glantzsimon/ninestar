@@ -302,6 +302,7 @@
     <Compile Include="Unit\Services\BioRhythmsServiceTests.cs" />
     <Compile Include="Unit\Services\IChingServiceTests.cs" />
     <Compile Include="Unit\Services\NineStarKiServiceTests.cs" />
+    <Compile Include="Unit\Services\NumerologyServiceTests.cs" />
     <Compile Include="Unit\Services\GoogleCalendarServiceTests.cs" />
     <Compile Include="Unit\Services\EmailQueueServiceTests.cs" />
     <Compile Include="Unit\Services\ActivationRecoveryTests.cs" />

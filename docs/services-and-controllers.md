@@ -33,6 +33,10 @@ The planner hierarchy does not return every lower level automatically: Year rows
 
 `GetPlannerData` takes a date-only birth date and separate time of birth and combines them itself. Pair local selected dates with user timezone and birth details with birth timezone. Preserve calculation method, calculator, house display, scope and both hemisphere options. `NineStarKiModel.IsCycleSwitchActive` depends on its selected date and existing `CYCLE_SWITCH_DATE`; refresh a reused profile across that state change without mutating cached objects.
 
+## Numerology monthly date boundaries
+
+Numerology monthly planner calculations use a single local reference date. The twelve-month window rolls into the next year at the existing January cycle's start in December, rather than Gregorian 1 January. The current yearly code and January seed formula are unchanged; December ends at the next January's anchored start to avoid a gap or overlap at the annual reset. Shared start/end transition dates belong to the new cycle; single-day planner rows cover the full day. Select monthly forecast rows by chronological offset (not the repeated numerology code); the legacy wrapped-code fallback remains for offsets outside the visible planner. Monthly/daily forecasts use the same date for period lookup and their arithmetic; the forecast endpoint is not cached across date transitions. Regression coverage includes December–January, leap February, shared boundaries and repeated-code offsets. The .NET Framework tests require Windows/TeamCity validation.
+
 ## Combined descriptions
 
 See [combined-predictions.md](combined-predictions.md). `CombinedPredictionHelper` owns shared personal/global resource lookup and legacy UI planner context, using existing astronomy batches and model mapping. `CombinedPrediction` is immutable. New combined month/day endpoints are separate from the unchanged generic actions; the planner and main month/day pills opt in, while knowledge-base and Additional Cycles stay generic. GlobalPredictions resources remain distinct from personal-house predictions. The private ICS service reuses the personal lookup without extra calculation.

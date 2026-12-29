@@ -18,7 +18,17 @@ namespace K9.WebApplication.Models
 
         public DateTime Month => GetMonth();
 
-        public bool IsCurrent => DateTime.Now.IsBetween(StartDate, EndDate) || DateTime.Today == StartDate && DateTime.Today == EndDate;
+        public bool IsCurrent => IsCurrentOn(DateTime.Today);
+
+        public bool IsCurrentOn(DateTime date)
+        {
+            var day = date.Date;
+            // A multi-day period ends at the next period's transition date; a daily
+            // planner item has identical start and end dates and covers that whole day.
+            return StartDate.Date == EndDate.Date
+                ? day == StartDate.Date
+                : day >= StartDate.Date && day < EndDate.Date;
+        }
 
         public string DatesString =>
             StartDate.Year == EndDate.Year

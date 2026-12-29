@@ -6,6 +6,8 @@ Prefer a targeted patch to working code. Preserve its structure, formatting and 
 
 ## UI authoring
 
+For standalone form screens, use the existing shared form layout and set `ViewBag.SubTitle` to the strongly typed Dictionary entry for the visible page heading; `ViewBag.Title` alone does not render the form heading. Follow comparable views for title alignment.
+
 Check with the owner before adding unrequested user-facing explanatory or promotional copy. Calculator forms must remain visually flush at the top; place any approved trial/sign-in notice below the Calculate/Generate controls, never above the inputs.
 
 The owner requires UI controls to use existing K9 HTML helpers, rather than hand-written control markup or client-generated control HTML. Inspect comparable views and actual helper signatures before implementing UI.

@@ -14,6 +14,7 @@ The owner requires UI controls to use existing K9 HTML helpers, rather than hand
 
 - Use `Html.BootstrapEditorFor` for editable model properties and `Html.BootstrapDisplayFor` for display properties, with existing editor/display templates and `EditorOptions`.
 - Use `Html.BeginBootstrapForm`, `Html.BootstrapButton` and `Html.BootstrapActionLinkButton` for forms and buttons. Reuse existing alert, panel, collapsible-panel and validation helpers.
+- Use the existing `ToHtmlTable()` helper and `_LayoutFormWide.cshtml` for read-only administration results tables, following `EmailTemplates/SendEmailTemplateResults.cshtml`. Pass Dictionary-backed column labels and HTML-encode untrusted cell text before passing it to the helper, which renders cell HTML verbatim.
 - Model field labels through existing resource-backed metadata or `EditorOptions`; avoid separately hand-writing labels and inputs.
 - For dynamic UI, clone helper-rendered controls instead of creating raw button/input HTML in JavaScript.
 - Follow calculator, account and personal-cycle views for spacing, styling and help-icon patterns. Structural layout containers should match existing views.

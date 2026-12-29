@@ -1,9 +1,10 @@
 @using K9.Base.WebApplication.Helpers
+@using K9.SharedLibrary.Helpers.Html
 @model K9.WebApplication.ViewModels.ActivationRecoveryViewModel
 @{
     ViewBag.Title = Dictionary.ActivationRecovery;
-    ViewBag.SubTitle = Dictionary.ActivationRecovery;
-    Layout = "../Shared/_LayoutForm.cshtml";
+    ViewBag.SubTitle = Model.Results == null ? Dictionary.ActivationRecovery : Dictionary.ActivationRecoveryResults;
+    Layout = Model.Results == null ? "../Shared/_LayoutForm.cshtml" : "../Shared/_LayoutFormWide.cshtml";
     ViewBag.TitleTag = "text-center";
 }
 
@@ -23,27 +24,18 @@
 }
 else
 {
-    <h4>@Dictionary.ActivationRecoveryResults</h4>
-    <div class="table-responsive">
-        <table class="table table-striped">
-            <thead>
-                <tr>
-                    <th>@Dictionary.EmailAddressLabel</th>
-                    <th>@Dictionary.ResultLabel</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var result in Model.Results)
-                {
-                    <tr>
-                        <td>@result.EmailAddress</td>
-                        <td>@result.Result</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+    @Html.Raw(Model.Results.Select(result => new
+    {
+        EmailAddress = Html.Encode(result.EmailAddress),
+        Result = Html.Encode(result.Result)
+    }).ToList().ToHtmlTable(new List<ColumnInfo>
+    {
+        new ColumnInfo("EmailAddress", Dictionary.EmailAddressLabel),
+        new ColumnInfo("Result", Dictionary.ResultLabel)
+    }))
     <hr />
-    @Html.BootstrapActionLinkButton(Dictionary.ActivationRecovery, "RecoverActivations", "EmailTemplates")
-    @Html.BootstrapBackToListButton()
+    <div class="text-center margin-bottom-10 margin-top-20">
+        @Html.BootstrapActionLinkButton(Dictionary.ActivationRecovery, "RecoverActivations", "EmailTemplates")
+        @Html.BootstrapBackToListButton()
+    </div>
 }

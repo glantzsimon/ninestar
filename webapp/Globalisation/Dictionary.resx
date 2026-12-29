@@ -4150,6 +4150,9 @@
   <data name="IChingHexagramGenerator" xml:space="preserve">
     <value>I Ching Hexagram Generator</value>
   </data>
+  <data name="IsDisplayDetailedErrorsForSystemAccountLabel" xml:space="preserve">
+    <value>Display Detailed Errors For System Account</value>
+  </data>
   <data name="IsPausedEmailJobQueueLabel" xml:space="preserve">
     <value>Pause Email Job Queue for All Emails</value>
   </data>

@@ -79,6 +79,12 @@ Use the standard IAM-created SMTP credentials for Europe (Ireland), server `emai
 
 The owner verified local SMTP delivery to Gmail and Hotmail, with Gmail reporting SPF, both DKIM signatures, and DMARC passing. SES production access is granted in Ireland. Integration subsequently delivered a promotional template test to Yahoo (SPF, both DKIM signatures and DMARC passed; custom MAIL FROM and SES Ireland confirmed), a registration OTP to Microsoft Live (in junk; account activation succeeded), and an ordinary queued template to the controlled test account. Password reset, queue persisted outcome/retry checks and the newly added direct ordinary-template test and junk-folder reminder still require verification. Before releasing to production, verify Integration startup/migration, account registration/OTP, password reset, direct and queued delivery to controlled recipients, public email links/images, and queue retry/processed states. Use the existing Integration database backup for rollback if startup migration fails; do not replay customer mail or run mass requeues as part of validation. Keep Production untouched until separately approved. Registration recovery and automated SES feedback processing are future work.
 
+## SYSTEM-only website error diagnostics
+
+Admin → System Settings has a default-off persisted `IsDisplayDetailedErrorsForSystemAccount` checkbox. The existing MVC `CustomExceptionFilter` always logs the exception and preserves the friendly error view for everyone except the actual authenticated SYSTEM identity when the flag is enabled. It reads the database flag on demand only for SYSTEM, independent of impersonation and cached configuration. Missing settings or failures to check the flag or prepare a private response fail closed. Detailed responses are plain text, HTTP 500, no-cache/no-store, with IIS custom-error replacement disabled. Mobile JSON error handling remains unchanged. Do not enable global ASP.NET custom-error disclosure.
+
+The Boolean property requires an EF6 Code First migration generated against the existing DataAccess LocalDb model, with existing rows defaulting to false. Do not deploy until the migration, designer, resx and project entries are committed. Test with the setting off and on, SYSTEM and ordinary/anonymous users, impersonation, and mobile API errors. The new regression tests have not yet been run.
+
 ## Other service owners
 
 | Existing owner | Reuse and cost/side effects |

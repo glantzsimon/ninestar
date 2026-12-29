@@ -42873,6 +42873,15 @@ namespace K9.Globalisation {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Display Detailed Errors For System Account.
+        /// </summary>
+        public static string IsDisplayDetailedErrorsForSystemAccountLabel {
+            get {
+                return ResourceManager.GetString("IsDisplayDetailedErrorsForSystemAccountLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Pause Email Job Queue for All Emails.
         /// </summary>
         public static string IsPausedEmailJobQueueLabel {

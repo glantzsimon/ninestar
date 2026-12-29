@@ -17,5 +17,8 @@ namespace K9.DataAccessLayer.Models
 
         [Display(ResourceType = typeof(Dictionary), Name = Strings.Labels.IsEnabledAlchemyLabel)]
         public bool IsEnabledAlchemy { get; set; }
+
+        [Display(ResourceType = typeof(Dictionary), Name = Strings.Labels.IsDisplayDetailedErrorsForSystemAccountLabel)]
+        public bool IsDisplayDetailedErrorsForSystemAccount { get; set; }
     }
 }

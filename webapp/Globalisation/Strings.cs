@@ -179,6 +179,7 @@
             public const string IsSendMembershipUpgradeRemindersLabel = "IsSendMembershipUpgradeRemindersLabel";
             public const string IsPausedEmailJobQueueLabel = "IsPausedEmailJobQueueLabel";
             public const string IsEnabledAlchemyLabel = "IsEnabledAlchemyLabel";
+            public const string IsDisplayDetailedErrorsForSystemAccountLabel = "IsDisplayDetailedErrorsForSystemAccountLabel";
             
             public const string SqlQueryLabel = "SqlQueryLabel";
         }

@@ -592,6 +592,10 @@
     <Compile Include="Migrations\202612191748054_EmailQueueRetryAttempts.designer.cs">
       <DependentUpon>202612191748054_EmailQueueRetryAttempts.cs</DependentUpon>
     </Compile>
+    <Compile Include="Migrations\202612292257340_ShowErrors.cs" />
+    <Compile Include="Migrations\202612292257340_ShowErrors.designer.cs">
+      <DependentUpon>202612292257340_ShowErrors.cs</DependentUpon>
+    </Compile>
     <Compile Include="Models\ArticleView.cs" />
     <Compile Include="Models\BaseLikeable.cs" />
     <Compile Include="Models\Like.cs" />
@@ -845,6 +849,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Migrations\202612191748054_EmailQueueRetryAttempts.resx">
       <DependentUpon>202612191748054_EmailQueueRetryAttempts.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202612292257340_ShowErrors.resx">
+      <DependentUpon>202612292257340_ShowErrors.cs</DependentUpon>
     </EmbeddedResource>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

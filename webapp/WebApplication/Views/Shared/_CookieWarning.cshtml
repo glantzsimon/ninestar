@@ -1,11 +1,25 @@
-﻿@using K9.WebApplication.Services
-@if (CookieService.IsDisplayCookiesWarning())
-{
-    <div id="cookie-warning-container">
-        <div class="alert alert-dismissable fade in">
-            <a href="#" class="close" data-dismiss="alert" aria-label="close">&times;</a> <h4>@Dictionary.CookiesTitle</h4>
-            <span>@MvcHtmlString.Create(Dictionary.cookies_blurb)</span>
+
+<section id="cookie-consent" class="cookie-consent" aria-labelledby="cookie-consent-title" hidden>
+    <div class="cookie-consent-inner">
+        <h2 id="cookie-consent-title">@Dictionary.CookiePreferencesTitle</h2>
+        <p>@Dictionary.CookieConsentDescription
+            <a href="@Url.Action("PrivacyPolicy", "Home")">@Dictionary.PrivacyPolicyTitle</a>
+        </p>
+        <div class="cookie-consent-details" hidden>
+            <p>@Dictionary.CookieEssentialDescription</p>
+            <label><input type="checkbox" id="cookie-analytics" /> @Dictionary.CookieAnalyticsLabel</label>
+            <p>@Dictionary.CookieAnalyticsHelp</p>
+            <label><input type="checkbox" id="cookie-memory" /> @Dictionary.CookieCalculatorMemoryLabel</label>
+            <p>@Dictionary.CookieCalculatorMemoryHelp</p>
+            <label><input type="checkbox" id="cookie-captcha" /> @Dictionary.CookieCaptchaLabel</label>
+            <p>@Dictionary.CookieCaptchaHelp</p>
+            <button type="button" class="btn btn-primary cookie-save">@Dictionary.CookieSavePreferences</button>
+        </div>
+        <p class="cookie-consent-error" role="alert" hidden>@Dictionary.CookieConsentError</p>
+        <div class="cookie-consent-actions">
+            <button type="button" class="btn btn-default cookie-accept">@Dictionary.CookieAcceptOptional</button>
+            <button type="button" class="btn btn-default cookie-reject">@Dictionary.CookieRejectOptional</button>
+            <button type="button" class="btn btn-default cookie-manage">@Dictionary.CookieManagePreferences</button>
         </div>
     </div>
-    CookieService.HideCookiesWarning();
-}
+</section>

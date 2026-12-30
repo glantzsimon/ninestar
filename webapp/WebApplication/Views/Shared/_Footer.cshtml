@@ -1,6 +1,8 @@
 ﻿@using K9.Base.WebApplication.Config
 @using K9.SharedLibrary.Helpers
 @using K9.WebApplication.Config
+@using K9.Base.WebApplication.Helpers
+@using EButtonType = K9.SharedLibrary.Models.EButtonType
 @using TemplateParser = K9.SharedLibrary.Helpers.TemplateParser
 
 @{
@@ -43,6 +45,7 @@
 <div class="footer-copyright">
     <div class="container">
         <p>@Html.Raw(termsText) </p>
+        <p><button type="button" class="btn btn-default cookie-preferences-open">@Dictionary.CookieManagePreferences</button></p>
         <p>&copy; @Dictionary.NineStarKiAstrology @DateTime.Now.Year - @K9.Base.Globalisation.Dictionary.AllRightsReserved.</p>
     </div>
 </div>

@@ -28161,6 +28161,150 @@ namespace K9.Globalisation {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Google reCAPTCHA.
+        /// </summary>
+        public static string CookieCaptchaLabel {
+            get {
+                return ResourceManager.GetString("CookieCaptchaLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Allows Google reCAPTCHA to check registration and contact forms. Google may receive device and usage information..
+        /// </summary>
+        public static string CookieCaptchaHelp {
+            get {
+                return ResourceManager.GetString("CookieCaptchaHelp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enable Google reCAPTCHA in Cookie Preferences to submit this form..
+        /// </summary>
+        public static string CookieCaptchaRequired {
+            get {
+                return ResourceManager.GetString("CookieCaptchaRequired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enable reCAPTCHA.
+        /// </summary>
+        public static string CookieCaptchaLoad {
+            get {
+                return ResourceManager.GetString("CookieCaptchaLoad", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cookie Preferences.
+        /// </summary>
+        public static string CookiePreferencesTitle {
+            get {
+                return ResourceManager.GetString("CookiePreferencesTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to We use essential cookies to keep the site working. With your permission, we also use Google Analytics, remember calculator inputs on this device, and enable Google reCAPTCHA for protected forms. You can change your choices at any time using Cookie Preferences in the footer..
+        /// </summary>
+        public static string CookieConsentDescription {
+            get {
+                return ResourceManager.GetString("CookieConsentDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Accept Optional Cookies.
+        /// </summary>
+        public static string CookieAcceptOptional {
+            get {
+                return ResourceManager.GetString("CookieAcceptOptional", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reject Optional Cookies.
+        /// </summary>
+        public static string CookieRejectOptional {
+            get {
+                return ResourceManager.GetString("CookieRejectOptional", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Manage Cookie Preferences.
+        /// </summary>
+        public static string CookieManagePreferences {
+            get {
+                return ResourceManager.GetString("CookieManagePreferences", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Analytics.
+        /// </summary>
+        public static string CookieAnalyticsLabel {
+            get {
+                return ResourceManager.GetString("CookieAnalyticsLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Google Analytics measures how visitors use the site. Google receives usage and device information..
+        /// </summary>
+        public static string CookieAnalyticsHelp {
+            get {
+                return ResourceManager.GetString("CookieAnalyticsHelp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Calculator Memory.
+        /// </summary>
+        public static string CookieCalculatorMemoryLabel {
+            get {
+                return ResourceManager.GetString("CookieCalculatorMemoryLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remember calculator inputs on this device, including birth details, to restore them on future visits..
+        /// </summary>
+        public static string CookieCalculatorMemoryHelp {
+            get {
+                return ResourceManager.GetString("CookieCalculatorMemoryHelp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Save Preferences.
+        /// </summary>
+        public static string CookieSavePreferences {
+            get {
+                return ResourceManager.GetString("CookieSavePreferences", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Essential cookies support sign-in, security and your cookie choices. They are always active..
+        /// </summary>
+        public static string CookieEssentialDescription {
+            get {
+                return ResourceManager.GetString("CookieEssentialDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your cookie preferences could not be saved. Please check your browser settings..
+        /// </summary>
+        public static string CookieConsentError {
+            get {
+                return ResourceManager.GetString("CookieConsentError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Use of Cookies.
         /// </summary>
         public static string CookiesTitle {

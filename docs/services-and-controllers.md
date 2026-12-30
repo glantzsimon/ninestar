@@ -113,7 +113,7 @@ The Boolean property requires an EF6 Code First migration generated against the 
 | `MediaService`/`MediaManagementService` | Shared image/video base URLs selected by build environment, optional hosted-media health/fallback and Storj upload process. See `media-paths.md`. Use the shared paths; do not probe media availability per displayed image. Base-controller local upload and Storj upload are separate existing paths. |
 | `RecaptchaService` | Existing contact/registration captcha validation. |
 | `IChingService` | Hexagram generation for the I Ching page/API. |
-| `LogService`/`CookieService` | Existing log retrieval and static cookie-warning preference helpers. |
+| `LogService`/`CookieService` | Existing log retrieval and website cookie consent checks. See [cookie consent](cookie-consent.md) for the consent flow and release checks. |
 
 ## Controller navigation map
 

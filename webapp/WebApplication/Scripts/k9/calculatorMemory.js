@@ -22,6 +22,7 @@ function calculatorMemory() {
     }
 
     function init() {
+        if (!window.nineStarCookieConsent || !window.nineStarCookieConsent.allows("memory")) return;
         $("form[data-calculator-page]").each(function () {
             var form = this;
             var $form = $(form);

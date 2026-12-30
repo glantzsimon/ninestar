@@ -69,6 +69,7 @@
     @Styles.Render("~/Content/lib")
     @Styles.Render("~/Content/maincss")
     @Styles.Render("~/Content/responsive")
+    <link rel="stylesheet" href="@Url.Content("~/Content/controls/cookie-consent.css")" />
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datetimepicker/4.17.47/css/bootstrap-datetimepicker.min.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.12.2/css/bootstrap-select.min.css">
@@ -102,15 +103,15 @@
     <script defer src="https://code.highcharts.com/highcharts.js"></script>
     <script defer src="https://cdn.rawgit.com/Mikhus/canvas-gauges/gh-pages/download/2.1.2/all/gauge.min.js"></script>
 
-    <script data-ad-client="ca-pub-6908194880505707" async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
 
-    <script src="https://accounts.google.com/gsi/client" async defer></script>
 
     <script defer src='@Html.Raw("https://cdn.jsdelivr.net/npm/@yaireo/tagify")'></script>
 
     <script defer src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
     
-    @Html.Partial("_GoogleAnalytics")
+
+    <script src="@Url.Content("~/Scripts/k9/cookieConsent.js")"
+            data-cookie-path="@Url.Content("~/")" data-analytics-id="@(K9.WebApplication.Config.GoogleConfiguration.Instance?.TrackingId)"></script>
     @Html.Partial("_GlobalJs")
     @Html.Partial("Scripts/JsonLD")
 </head>

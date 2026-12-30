@@ -785,6 +785,7 @@
     <Content Include="Content\controls\testimonial.css" />
     <Content Include="Content\controls\tooltips.css" />
     <Content Include="Content\controls\validation.css" />
+    <Content Include="Content\controls\cookie-consent.css" />
     <Content Include="Content\controls\video.css" />
     <Content Include="Content\device\desktop.css" />
     <Content Include="Content\device\mobile.css" />
@@ -1314,6 +1315,7 @@
     <Content Include="Scripts\k9\backgroundImageSwitcher.js" />
     <Content Include="Scripts\k9\payments.js" />
     <Content Include="Scripts\k9\userLocale.js" />
+    <Content Include="Scripts\k9\cookieConsent.js" />
     <Content Include="Scripts\k9\payWall.js" />
     <Content Include="Scripts\k9\navbar.js" />
     <Content Include="Scripts\library\easing.js" />

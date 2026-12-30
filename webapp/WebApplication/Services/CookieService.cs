@@ -1,47 +1,25 @@
-﻿using System;
+using System;
 using System.Web;
 
 namespace K9.WebApplication.Services
 {
     public static class CookieService
     {
-        private const string HideCookieWarning = "HideCookieWarning";
+        public const string ConsentCookie = "NineStarKi.CookieConsent";
+        public const string ConsentVersion = "v1";
 
-        public static bool IsDisplayCookiesWarning()
+        public static bool Allows(int category)
         {
-            return !GetCookieBooleanValue(HideCookieWarning);
+            var value = HttpContext.Current?.Request.Cookies[ConsentCookie]?.Value;
+            return HasValidChoice(value) && ((value[3] - '0') & category) == category;
         }
 
-        public static void HideCookiesWarning()
+        // The browser reads this preference before loading optional scripts.
+        // Never infer consent from the legacy warning-dismissal cookie.
+        public static bool HasValidChoice(string value)
         {
-            if (IsDisplayCookiesWarning())
-            {
-                SetCookie(HideCookieWarning, true, TimeSpan.FromDays(90));
-            }
-        }
-
-        private static void SetCookie(string key, object value, TimeSpan expiresOn)
-        {
-            var cookie = new HttpCookie(key);
-            cookie["value"] = value.ToString();
-            cookie.Expires.Add(expiresOn);
-            HttpContext.Current.Response.Cookies.Add(cookie);
-        }
-
-        private static string GetCookieValue(string key)
-        {
-            var cookie = HttpContext.Current.Request.Cookies[key];
-            if (cookie != null)
-            {
-                return cookie["value"];
-            }
-            return string.Empty;
-        }
-
-        private static bool GetCookieBooleanValue(string key)
-        {
-            bool.TryParse(GetCookieValue(key), out var value);
-            return value;
+            return value != null && value.Length == 4 && value.StartsWith(ConsentVersion + ".", StringComparison.Ordinal)
+                && value[3] >= '0' && value[3] <= '7';
         }
     }
 }

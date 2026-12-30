@@ -372,8 +372,9 @@
         if (canonicalZone(current) === canonicalZone(detected) || typeof Toastify !== "function") return;
 
         var key = "NineStarKi.TimeZonePrompt.v1:" + template.attr("data-user-id") + ":" + current + ":" + detected;
+        var remember = window.nineStarCookieConsent && window.nineStarCookieConsent.allows("memory");
         try {
-            if (localStorage.getItem(key)) return;
+            if (remember && localStorage.getItem(key)) return;
         } catch (e) { }
 
         var content = template.find(".time-zone-prompt-content").clone();
@@ -393,7 +394,7 @@
             close: true,
             callback: function () {
                 if (!saving) {
-                    try { localStorage.setItem(key, "dismissed"); } catch (e) { }
+                    try { if (remember) localStorage.setItem(key, "dismissed"); } catch (e) { }
                 }
             }
         }).showToast();

@@ -41,7 +41,7 @@ function run(page, inputs, storage, restore = true, displays = {}, hidden = fals
     }
     function $(value) { return collection(typeof value === 'string' ? [form] : [value]); }
     $.fn = {};
-    const context = { $, localStorage: storage, document: { getElementById: id => displays[id] }, moment: value => value };
+    const context = { $, window: { nineStarCookieConsent: { allows: () => true } }, localStorage: storage, document: { getElementById: id => displays[id] }, moment: value => value };
     vm.runInNewContext(source, context);
     context.calculatorMemory().init();
     return { form, triggered, save: () => form.events['submit.calculatorMemory']({ type: 'submit' }), draft: () => form.events['input.calculatorMemory change.calculatorMemory']({ type: 'change' }) };

@@ -14657,4 +14657,52 @@
   <data name="KeepCurrentTimeZone" xml:space="preserve">
     <value>Keep Current</value>
   </data>
+  <data name="CookiePreferencesTitle" xml:space="preserve">
+    <value>Cookie Preferences</value>
+  </data>
+  <data name="CookieConsentDescription" xml:space="preserve">
+    <value>We use essential cookies to keep the site working. With your permission, we also use Google Analytics, remember calculator inputs on this device, and enable Google reCAPTCHA for protected forms. You can change your choices at any time using Cookie Preferences in the footer.</value>
+  </data>
+  <data name="CookieAcceptOptional" xml:space="preserve">
+    <value>Accept Optional Cookies</value>
+  </data>
+  <data name="CookieRejectOptional" xml:space="preserve">
+    <value>Reject Optional Cookies</value>
+  </data>
+  <data name="CookieManagePreferences" xml:space="preserve">
+    <value>Manage Cookie Preferences</value>
+  </data>
+  <data name="CookieAnalyticsLabel" xml:space="preserve">
+    <value>Analytics</value>
+  </data>
+  <data name="CookieAnalyticsHelp" xml:space="preserve">
+    <value>Google Analytics measures how visitors use the site. Google receives usage and device information.</value>
+  </data>
+  <data name="CookieCalculatorMemoryLabel" xml:space="preserve">
+    <value>Calculator Memory</value>
+  </data>
+  <data name="CookieCalculatorMemoryHelp" xml:space="preserve">
+    <value>Remember calculator inputs on this device, including birth details, to restore them on future visits.</value>
+  </data>
+  <data name="CookieSavePreferences" xml:space="preserve">
+    <value>Save Preferences</value>
+  </data>
+  <data name="CookieEssentialDescription" xml:space="preserve">
+    <value>Essential cookies support sign-in, security and your cookie choices. They are always active.</value>
+  </data>
+  <data name="CookieConsentError" xml:space="preserve">
+    <value>Your cookie preferences could not be saved. Please check your browser settings.</value>
+  </data>
+  <data name="CookieCaptchaLabel" xml:space="preserve">
+    <value>Google reCAPTCHA</value>
+  </data>
+  <data name="CookieCaptchaHelp" xml:space="preserve">
+    <value>Allows Google reCAPTCHA to check registration and contact forms. Google may receive device and usage information.</value>
+  </data>
+  <data name="CookieCaptchaRequired" xml:space="preserve">
+    <value>Enable Google reCAPTCHA in Cookie Preferences to submit this form.</value>
+  </data>
+  <data name="CookieCaptchaLoad" xml:space="preserve">
+    <value>Enable reCAPTCHA</value>
+  </data>
 </root>

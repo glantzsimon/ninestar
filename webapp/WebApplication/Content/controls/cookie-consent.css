@@ -1,0 +1,55 @@
+.cookie-consent[hidden],
+.cookie-consent [hidden] {
+    display: none !important;
+}
+
+.cookie-consent {
+    position: fixed;
+    z-index: 1050;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    max-height: 80vh;
+    overflow-y: auto;
+    background: #20252a;
+    color: #fff;
+    border-top: 1px solid #b8b8b8;
+    padding: 16px;
+    box-shadow: 0 -3px 12px rgba(0, 0, 0, .2);
+}
+
+.cookie-consent-inner {
+    max-width: 960px;
+    margin: auto;
+}
+
+.cookie-consent h2 {
+    font-size: 1.4rem;
+    margin: 0 0 8px;
+}
+
+.cookie-consent a {
+    color: #b9dbff;
+    text-decoration: underline;
+}
+
+.cookie-consent-actions,
+.cookie-consent-details {
+    margin-top: 12px;
+}
+
+.cookie-consent-actions button,
+.cookie-consent-actions input,
+.cookie-consent-details button,
+.cookie-consent-details input[type="button"] {
+    margin: 4px 8px 4px 0;
+}
+
+.cookie-consent-details p {
+    margin-bottom: 8px;
+}
+
+.cookie-consent :focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}

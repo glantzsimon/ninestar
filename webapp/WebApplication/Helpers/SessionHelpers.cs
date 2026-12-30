@@ -193,7 +193,7 @@ namespace K9.WebApplication.Helpers
         public static string GetCurrentUserTimeZone()
         {
             var value = GetValue(Constants.SessionConstants.UserTimeZone);
-            var stringValue = value?.ToString() ?? "Europe/London";
+            var stringValue = string.IsNullOrWhiteSpace(value?.ToString()) ? "UTC" : value.ToString();
             return stringValue;
         }
 

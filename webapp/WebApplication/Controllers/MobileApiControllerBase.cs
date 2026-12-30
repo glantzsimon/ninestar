@@ -153,7 +153,7 @@ namespace K9.WebApplication.Controllers
                     BirthTimeZoneId = info.BirthTimeZoneId, TimeOfBirth = info.TimeOfBirth,
                     TimeOfBirthKnown = users.GetUserPreference(userId, Constants.SessionConstants.BirthTimeIsKnown, info.TimeOfBirth != TimeSpan.Zero)
                 },
-                UserTimeZoneId = users.GetUserPreference(userId, Constants.SessionConstants.UserTimeZone, info.BirthTimeZoneId),
+                UserTimeZoneId = users.GetUserPreference(userId, Constants.SessionConstants.UserTimeZone, "UTC"),
                 CalculationMethod = users.GetUserPreference(userId, Constants.SessionConstants.UserCalculationMethod, info.CalculationMethod),
                 CalculatorType = users.GetUserPreference(userId, Constants.SessionConstants.DefaultCalculatorType, info.CalculatorType),
                 HousesDisplay = users.GetUserPreference(userId, Constants.SessionConstants.UserHousesDisplay, info.HousesDisplay),

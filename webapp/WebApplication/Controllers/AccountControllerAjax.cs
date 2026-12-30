@@ -1,5 +1,6 @@
 ﻿using System.Web.Mvc;
 using K9.WebApplication.Helpers;
+using DateTimeHelper = K9.SharedLibrary.Helpers.DateTimeHelper;
 
 namespace K9.WebApplication.Controllers
 {
@@ -20,6 +21,18 @@ namespace K9.WebApplication.Controllers
         [Route("account/set-user-timezone")]
         public JsonResult SetCurrentUserTimeZone(string value)
         {
+            if (!DateTimeHelper.IsValidTimeZone(value))
+                return Json(new { success = false }, JsonRequestBehavior.AllowGet);
+
+            if (Current.UserId > 0)
+            {
+                // Browser detection must not overwrite an explicitly saved location.
+                var existing = My.UserService.GetUserPreference(Current.UserId, Constants.SessionConstants.UserTimeZone, "");
+                if (!string.IsNullOrWhiteSpace(existing))
+                    value = existing;
+                else
+                    My.UserService.UpdateUserPreference(Current.UserId, Constants.SessionConstants.UserTimeZone, value);
+            }
             SessionHelper.SetCurrentUserTimeZone(value);
             return Json(new { success = true }, JsonRequestBehavior.AllowGet);
         }

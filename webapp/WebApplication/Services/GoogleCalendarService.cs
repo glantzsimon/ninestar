@@ -70,7 +70,7 @@ namespace K9.WebApplication.Services
             if (info == null || user.BirthDate == default(DateTime))
                 throw new InvalidOperationException("Birth details are required to generate a personal calendar.");
 
-            var timeZoneId = _userService.GetUserPreference(userId, SessionConstants.UserTimeZone, info.BirthTimeZoneId);
+            var timeZoneId = _userService.GetUserPreference(userId, SessionConstants.UserTimeZone, "UTC");
             if (string.IsNullOrWhiteSpace(timeZoneId))
                 throw new InvalidOperationException("A calendar timezone must be saved before generating a calendar.");
             var calculationMethod = _userService.GetUserPreference(userId, SessionConstants.UserCalculationMethod, info.CalculationMethod);
@@ -182,7 +182,7 @@ namespace K9.WebApplication.Services
         {
             ValidateUserId(userId);
             var info = My.UserInfosRepository.Find(e => e.UserId == userId).FirstOrDefault();
-            var zone = _userService.GetUserPreference(userId, SessionConstants.UserTimeZone, info?.BirthTimeZoneId);
+            var zone = _userService.GetUserPreference(userId, SessionConstants.UserTimeZone, "UTC");
             if (string.IsNullOrWhiteSpace(zone))
                 throw new InvalidOperationException("A calendar timezone must be saved before generating a calendar.");
             return DateTimeHelper.ConvertToLocaleDateTime(DateTime.UtcNow, zone).Date;

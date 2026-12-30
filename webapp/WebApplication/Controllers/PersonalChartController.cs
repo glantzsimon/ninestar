@@ -148,9 +148,7 @@ namespace K9.WebApplication.Controllers
                 Gender = myAccount.User.Gender
             };
 
-            var localNow = string.IsNullOrEmpty(personModel.BirthTimeZoneId)
-                ? DateTime.UtcNow
-                : DateTimeHelper.ConvertToLocaleDateTime(DateTime.UtcNow, personModel.BirthTimeZoneId);
+            var currentTimeZoneId = Current.UserTimeZoneId;
 
             var nineStarKiModel = new NineStarKiModel(personModel)
             {
@@ -160,7 +158,7 @@ namespace K9.WebApplication.Controllers
 
             personModel.DateOfBirth = personModel.DateOfBirth.Add(personModel.TimeOfBirth);
             var nineStarKiProfile = _nineStarKiService.CalculateNineStarKiProfile(personModel, false, true,
-                            localNow, nineStarKiModel.CalculationMethod, nineStarKiModel.CalculatorType, true, true, nineStarKiModel.UserTimeZoneId, nineStarKiModel.HousesDisplay, false,
+                            null, nineStarKiModel.CalculationMethod, nineStarKiModel.CalculatorType, true, true, currentTimeZoneId, nineStarKiModel.HousesDisplay, false,
                         false, EDisplayDataForPeriod.Now);
 
             var plannerData = _nineStarKiService.GetPlannerData(personModel.DateOfBirth, personModel.BirthTimeZoneId, personModel.TimeOfBirth, personModel.Gender, nineStarKiProfile.SelectedDate.Value, nineStarKiProfile.UserTimeZoneId, nineStarKiProfile.CalculationMethod, nineStarKiProfile.CalculatorType, nineStarKiProfile.DisplayDataForPeriod, nineStarKiProfile.HousesDisplay, nineStarKiProfile.InvertDailyAndHourlyKiForSouthernHemisphere, nineStarKiProfile.InvertDailyAndHourlyCycleKiForSouthernHemisphere,

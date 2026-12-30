@@ -60,6 +60,46 @@ namespace K9.WebApplication.Tests.Unit.Services
 
 
         [Fact]
+        public void PredictionZoneDoesNotChangeNatalChart()
+        {
+            var person = new PersonModel
+            {
+                Name = Guid.NewGuid().ToString("N"),
+                DateOfBirth = new DateTime(1979, 6, 16, 8, 0, 0),
+                TimeOfBirth = new TimeSpan(8, 0, 0),
+                BirthTimeZoneId = "Europe/London", Gender = EGender.Male
+            };
+            var selected = new DateTime(2026, 5, 15, 0, 30, 0, DateTimeKind.Unspecified);
+            Func<string, NineStarKiModel> calculate = zone => _nineStarKiService.CalculateNineStarKiProfile(
+                person, today: selected, includeCycles: true, userTimeZoneId: zone, includeMoonPhases: false);
+            var london = calculate("Europe/London");
+            var tokyo = calculate("Asia/Tokyo");
+            Assert.Equal(london.MainEnergy.EnergyNumber, tokyo.MainEnergy.EnergyNumber);
+            Assert.Equal(london.CharacterEnergy.EnergyNumber, tokyo.CharacterEnergy.EnergyNumber);
+            Assert.Equal(london.PersonalChartEnergies.Day.EnergyNumber, tokyo.PersonalChartEnergies.Day.EnergyNumber);
+            Assert.Equal(london.PersonalChartEnergies.Hour.EnergyNumber, tokyo.PersonalChartEnergies.Hour.EnergyNumber);
+            Assert.Equal("Europe/London", tokyo.PersonModel.BirthTimeZoneId);
+            Assert.Equal("Asia/Tokyo", tokyo.UserTimeZoneId);
+            Assert.Equal(selected, tokyo.SelectedDate.Value);
+            Assert.Equal(selected, tokyo.SelectedLocaDateTime.Value);
+        }
+
+        [Fact]
+        public void MissingPredictionZoneNeverUsesBirthZone()
+        {
+            var person = new PersonModel
+            {
+                Name = Guid.NewGuid().ToString("N"),
+                DateOfBirth = new DateTime(1979, 6, 16, 8, 0, 0),
+                BirthTimeZoneId = "Europe/London", Gender = EGender.Male
+            };
+            var result = _nineStarKiService.CalculateNineStarKiProfile(person,
+                today: new DateTime(2026, 5, 15), includeCycles: true, includeMoonPhases: false);
+            Assert.Equal("UTC", result.UserTimeZoneId);
+            Assert.Equal("Europe/London", result.PersonModel.BirthTimeZoneId);
+        }
+
+        [Fact]
         public void CalendarPlannerSkipsProfileMoonPhaseAndKeepsFullProfileCacheSeparate()
         {
             var date = new DateTime(2027, 3, 15);

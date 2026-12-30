@@ -123,7 +123,7 @@ namespace K9.WebApplication.Controllers
                 return ApiError(409, "birth_details_required");
 
             var users = Package.UserService;
-            var timeZoneId = users.GetUserPreference(userId, SessionConstants.UserTimeZone, info.BirthTimeZoneId);
+            var timeZoneId = users.GetUserPreference(userId, SessionConstants.UserTimeZone, "UTC");
             if (string.IsNullOrWhiteSpace(timeZoneId) || string.IsNullOrWhiteSpace(info.BirthTimeZoneId))
                 return ApiError(409, "timezone_required");
 

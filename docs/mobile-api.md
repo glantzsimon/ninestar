@@ -1526,3 +1526,12 @@ Example **excerpt** (the actual response contains the other registered groups):
 `account/me` adds private `data.membership.displayName` from the existing localised subscription resource (FreeMembership for a free option). I Ching cast result objects add `heading` formatted by the new Dictionary.HexagramHeadingFormat. Existing endpoints, help, result gating and content are unchanged. Labels do not grant access. The catalogue retains `no-store`; client offline/bootstrap labels should be seeded from the same approved resource values, keyed by environment/culture/version, with no machine-key or fabricated-English fallback.
 
 This is a source/contract addition. Windows build/xUnit, deployment and live JSON verification remain outstanding.
+
+
+### Birth and prediction time zones
+
+Birth details and the current-location timezone are independent. The natal date and time are interpreted in `birthTimeZoneId`; prediction dates are local wall-clock values in `userTimeZoneId`. Changing the latter must not change the natal chart. A missing saved current zone defaults to UTC rather than the birth zone. Explicit invalid zones are rejected by the mobile calculation contract. The website attempts browser detection when no preference is saved.
+
+The legacy website API accepts omitted birth times as midnight. The existing time-bearing routes remain available. Personal chart and prediction routes also accept a route without the time, and compatibility accepts the date/gender route with optional time and location query parameters. Invalid supplied times return a 400 status code in the JSON envelope. The legacy prediction route accepts an optional `userTimeZoneId` query parameter, otherwise uses the member's saved current zone or UTC. A date-only request for the current local date uses the current instant. Other selected dates are interpreted in the chosen current zone. Authentication and membership checks remain unchanged.
+
+For ambiguous local times during the autumn clock change, the conversion chooses the smaller offset. For nonexistent local times it advances by an hour, then by minutes if needed. Unknown timezone IDs no longer silently become UK time. The plugin itself requires a separate update to expose omitted inputs and the current-location option.

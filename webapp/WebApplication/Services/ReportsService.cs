@@ -1,6 +1,7 @@
 ﻿using K9.DataAccessLayer.Enums;
 using K9.DataAccessLayer.Models;
 using K9.SharedLibrary.Models;
+using K9.SharedLibrary.Helpers;
 using K9.WebApplication.Enums;
 using K9.WebApplication.Helpers;
 using K9.WebApplication.Models;
@@ -66,12 +67,13 @@ namespace K9.WebApplication.Services
                 BirthTimeZoneId = myAccount.UserInfo.BirthTimeZoneId
             };
 
-            var now = new DateTime(DateTime.UtcNow.Year, 2, 5);
-            var lichun = _astronomyService.GetLichun(now, personModel.BirthTimeZoneId);
+            var currentZone = My.UserService.GetUserPreference(myAccount.User.Id, Constants.SessionConstants.UserTimeZone, "UTC");
+            var now = new DateTime(DateTimeHelper.ConvertToLocaleDateTime(DateTime.UtcNow, currentZone).Year, 2, 5);
+            var lichun = _astronomyService.GetLichun(now, currentZone);
 
             var nineStarKiModel = _nineStarKiService.CalculateNineStarKiProfile(personModel, false, false, now,
                 myAccount.UserInfo.CalculationMethod, myAccount.UserInfo.CalculatorType, true, true,
-                personModel.BirthTimeZoneId, EHousesDisplay.SolarHouse, false, false, EDisplayDataForPeriod.SelectedDate);
+                currentZone, EHousesDisplay.SolarHouse, false, false, EDisplayDataForPeriod.SelectedDate);
 
             var plannerData = _nineStarKiService.GetPlannerData(personModel.DateOfBirth.Date, personModel.BirthTimeZoneId,
                 personModel.TimeOfBirth, personModel.Gender, now, nineStarKiModel.UserTimeZoneId,

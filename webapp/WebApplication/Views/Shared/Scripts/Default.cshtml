@@ -341,7 +341,7 @@
 
 	    payWall().init();
 
-        var userLocaleSet = userLocaleSet === null ? @((!string.IsNullOrEmpty(K9.WebApplication.Helpers.SessionHelper.GetCurrentUserTimeZone())).ToString().ToLower()) : userLocaleSet;
+        var userLocaleSet = @((!string.IsNullOrWhiteSpace(K9.WebApplication.Helpers.SessionHelper.GetValue(K9.WebApplication.Constants.SessionConstants.UserTimeZone)?.ToString())).ToString().ToLower());
         if (!userLocaleSet)
         {
             userLocale().init("@Url.Action("SetCurrentUserTimeZone", "Account")");

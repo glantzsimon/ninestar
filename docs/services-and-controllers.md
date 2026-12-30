@@ -143,3 +143,10 @@ Cache keys must reflect every input that changes the result. Planner keys includ
 Reuse is the first step, not proof of constant cost. Inspect implementation and callers for repository queries, side effects, related-object hydration and external work. Prefer batch methods/options and load invariant preferences/templates/configuration outside loops. Extend the owning service if no appropriate batch exists, rather than duplicating its business rules in a controller or a new parallel service.
 
 Source review did not execute the Windows/.NET Framework application, encrypted astronomy algorithms, external APIs, email delivery, payments or wkhtmltopdf. Validate changes with the existing relevant tests and local runtime; do not describe unexecuted checks as passing.
+
+
+### Birth and current-location time zones
+
+`CalculateNineStarKiProfile` uses the birth zone only for natal calculations. Prediction calculations use the independently supplied current zone, defaulting to UTC for legacy callers without one. Now uses the actual UTC instant for instant-based calculations and the current location's date for daily rows. A selected local time is interpreted in the supplied current zone. Local display values are not converted a second time. Cache identities include the effective zone and selected date.
+
+The planner accepts the birth date and time separately and combines them once. Saved mobile and calendar preferences default to UTC when no current zone has been saved. The website browser detection fills an absent preference without replacing an explicitly saved one. The legacy API accepts omitted birth times as midnight and an optional current-zone query parameter for predictions. Plugin changes are tracked separately.

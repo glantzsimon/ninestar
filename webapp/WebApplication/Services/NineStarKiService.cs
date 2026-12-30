@@ -129,13 +129,27 @@ namespace K9.WebApplication.Services
         public NineStarKiModel CalculateNineStarKiProfile(PersonModel personModel, bool isCompatibility = false,
             bool isMyProfile = false, DateTime? today = null, ECalculationMethod calculationMethod = ECalculationMethod.Chinese, ECalculatorType calculatorType = ECalculatorType.Simple, bool includeCycles = false, bool includePlannerData = false, string userTimeZoneId = "", EHousesDisplay housesDisplay = EHousesDisplay.SolarHouse, bool invertDailyAndHourlyKiForSouthernHemisphere = false, bool invertDailyAndHourlyCycleKiForSouthernHemisphere = false, EDisplayDataForPeriod displayDataForPeriod = EDisplayDataForPeriod.SelectedDate, bool includeMoonPhases = true)
         {
-            var cacheKey = $"CalculateNineStarKiProfileFromModel_{personModel.DateOfBirth:yyyyMMddHHmm}_{personModel.TimeOfBirth.ToString()}_{personModel.BirthTimeZoneId}_{personModel.Name}_{personModel.Gender}_{isCompatibility}_{isMyProfile}_{calculationMethod}_{calculatorType}_{includeCycles}_{housesDisplay}_{today:yyyyMMddHHmm}_{invertDailyAndHourlyKiForSouthernHemisphere}_{invertDailyAndHourlyCycleKiForSouthernHemisphere}_{displayDataForPeriod}_{userTimeZoneId}_{includeMoonPhases}";
+            // A prediction date is a wall-clock value in the current location.
+            // Legacy callers without a current zone use UTC, never the birth zone.
+            userTimeZoneId = string.IsNullOrWhiteSpace(userTimeZoneId) ? "UTC" : userTimeZoneId;
+            if (!DateTimeHelper.IsValidTimeZone(userTimeZoneId))
+                throw new ArgumentException("Invalid prediction timezone.", nameof(userTimeZoneId));
+
+            DateTime instant = DateTime.UtcNow;
+            bool useNow = displayDataForPeriod == EDisplayDataForPeriod.Now || !today.HasValue;
+            bool hasInstant = useNow || today.Value.Kind == DateTimeKind.Utc;
+            DateTime cycleInstantUtc = useNow ? instant : hasInstant ? today.Value : DateTime.MinValue;
+            DateTime selectedDateTime = useNow
+                ? DateTimeHelper.ConvertToLocaleDateTime(instant, userTimeZoneId)
+                : today.Value.Kind == DateTimeKind.Utc
+                    ? DateTimeHelper.ConvertToLocaleDateTime(today.Value, userTimeZoneId)
+                    : DateTime.SpecifyKind(today.Value, DateTimeKind.Unspecified);
+            selectedDateTime = DateTime.SpecifyKind(selectedDateTime, DateTimeKind.Unspecified);
+            var cacheKey = $"CalculateNineStarKiProfileFromModel_{personModel.DateOfBirth:yyyyMMddHHmm}_{personModel.TimeOfBirth.ToString()}_{personModel.BirthTimeZoneId}_{personModel.Name}_{personModel.Gender}_{isCompatibility}_{isMyProfile}_{calculationMethod}_{calculatorType}_{includeCycles}_{housesDisplay}_{selectedDateTime:yyyyMMddHHmmss}_{(hasInstant ? cycleInstantUtc.ToString(useNow ? "yyyyMMddHHmm" : "yyyyMMddHHmmss") : "")}_{invertDailyAndHourlyKiForSouthernHemisphere}_{invertDailyAndHourlyCycleKiForSouthernHemisphere}_{displayDataForPeriod}_{userTimeZoneId}_{includeMoonPhases}";
             var result = GetOrAddToCache(cacheKey, () =>
             {
                 personModel = personModel.CreateRequestCopy(new CalculationCopyContext());
-                var selectedDateTime = displayDataForPeriod == EDisplayDataForPeriod.Now || today == null
-                    ? DateTime.UtcNow
-                    : today.Value;
+
                 NineStarKiModel model = null;
 
                 var preciseEpochEnergy = _astronomyService.GetNineStarKiEightyOneYearKi(personModel.DateOfBirth, personModel.BirthTimeZoneId);
@@ -148,22 +162,23 @@ namespace K9.WebApplication.Services
 
                 if (includeCycles)
                 {
-                    userTimeZoneId = displayDataForPeriod == EDisplayDataForPeriod.Now ? "" : string.IsNullOrEmpty(userTimeZoneId) ? personModel.BirthTimeZoneId : userTimeZoneId;
-
+                    // Preserve the actual instant for "now", including a repeated DST hour.
+                    var cycleInstant = hasInstant ? cycleInstantUtc : selectedDateTime;
+                    var cycleZone = hasInstant ? "UTC" : userTimeZoneId;
                     var preciseEightyOneYearCycleEnergy =
-                        _astronomyService.GetNineStarKiEightyOneYearKi(selectedDateTime, userTimeZoneId);
+                        _astronomyService.GetNineStarKiEightyOneYearKi(cycleInstant, cycleZone);
                     var preciseNineYearCycleEnergy =
-                        _astronomyService.GetNineStarKiNineYearKi(selectedDateTime, userTimeZoneId);
+                        _astronomyService.GetNineStarKiNineYearKi(cycleInstant, cycleZone);
                     var preciseYearCycleEnergy =
-                        _astronomyService.GetNineStarKiYearlyKi(selectedDateTime, userTimeZoneId);
+                        _astronomyService.GetNineStarKiYearlyKi(cycleInstant, cycleZone);
                     var preciseMonthCycleEnergy =
-                        _astronomyService.GetNineStarKiMonthlyKi(selectedDateTime, userTimeZoneId);
+                        _astronomyService.GetNineStarKiMonthlyKi(cycleInstant, cycleZone);
                     var preciseMonthCycleEnergyForInvertedYear =
-                        _astronomyService.GetNineStarKiMonthlyKi(selectedDateTime, userTimeZoneId, true);
+                        _astronomyService.GetNineStarKiMonthlyKi(cycleInstant, cycleZone, true);
                     var preciseDailyCycleEnergies =
                         _astronomyService.GetNineStarKiDailyKis(selectedDateTime, userTimeZoneId);
                     var preciseHourlyCycleEnergy =
-                        _astronomyService.GetNineStarKiHourlyKi(selectedDateTime, userTimeZoneId);
+                        _astronomyService.GetNineStarKiHourlyKi(cycleInstant, cycleZone);
 
                     model = new NineStarKiModel(personModel, preciseEpochEnergy, preciseGenerationalEnergy,
                         preciseMainEnergy, preciseEmotionalEnergy, preciseEmotionalEnergyForInvertedYear,
@@ -181,10 +196,11 @@ namespace K9.WebApplication.Services
 
                 if (includeMoonPhases)
                 {
-                    model.MoonPhase = _astrologyService.GetMoonPhase(selectedDateTime, userTimeZoneId, true, model.MainEnergy);
+                    model.MoonPhase = _astrologyService.GetMoonPhase(hasInstant ? cycleInstantUtc : selectedDateTime, hasInstant ? "UTC" : userTimeZoneId, true, model.MainEnergy);
                 }
 
-                model.Lichun = _astronomyService.GetLichun(DateTime.UtcNow, "");
+                model.Lichun = _astronomyService.GetLichun(hasInstant ? cycleInstantUtc : selectedDateTime,
+                    hasInstant ? "UTC" : userTimeZoneId);
 
                 model.YearlyDirections = GetYearlyDirections(model);
                 model.MonthlyDirections = GetMonthlyDirections(model);
@@ -200,7 +216,7 @@ namespace K9.WebApplication.Services
 
                 return model;
 
-            }, TimeSpan.FromDays(30));
+            }, useNow ? TimeSpan.FromMinutes(1) : TimeSpan.FromDays(30));
             return CreateProfileResult(result);
         }
 
@@ -404,7 +420,7 @@ namespace K9.WebApplication.Services
                 var reusedProfile = nineStarKiModel != null;
 #endif
                 // Add time of birth
-                dateOfBirth = dateOfBirth.Add(timeOfBirth);
+                dateOfBirth = DateTime.SpecifyKind(dateOfBirth.Date.Add(timeOfBirth), DateTimeKind.Unspecified);
                 nineStarKiModel = nineStarKiModel ?? CalculateNineStarKiProfile(new PersonModel
                 {
                     DateOfBirth = dateOfBirth,

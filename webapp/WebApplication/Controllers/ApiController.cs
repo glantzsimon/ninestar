@@ -31,17 +31,25 @@ namespace K9.WebApplication.Controllers
             _iChingService = iChingService;
         }
 
+        // The shorter route also accepts requests with no birth time.
+        [Route("personal-chart/get/{accountNumber}/{dateOfBirth}/{gender}/{birthLocation}")]
         [Route("personal-chart/get/{accountNumber}/" +
                "{dateOfBirth}/{gender}/{timeOfBirth}/{birthLocation}")]
         public JsonResult GetPersonalChart(string accountNumber, DateTime dateOfBirth, EGender gender, string timeOfBirth = "", string birthLocation = "")
         {
             return Validate(accountNumber, () =>
             {
+                if (!DateTimeHelper.TryParseBirthTime(timeOfBirth, out var birthTime))
+                    return InvalidBirthTimeResult();
+
+                var birthZone = DateTimeHelper.ResolveTimeZone(birthLocation);
+                if (!DateTimeHelper.IsValidTimeZone(birthZone)) return InvalidBirthZoneResult();
                 var model = new NineStarKiModel(new PersonModel
                 {
-                    DateOfBirth = dateOfBirth.Add(DateTimeHelper.ParseTime(timeOfBirth)),
+                    DateOfBirth = DateTime.SpecifyKind(dateOfBirth.Date.Add(birthTime), DateTimeKind.Unspecified),
+                    TimeOfBirth = birthTime,
                     Gender = gender,
-                    BirthTimeZoneId = DateTimeHelper.ResolveTimeZone(birthLocation)
+                    BirthTimeZoneId = birthZone
                 })
                 {
                     SelectedDate = DateTime.Today
@@ -85,9 +93,10 @@ namespace K9.WebApplication.Controllers
             });
         }
 
+        [Route("predictions/get/{accountNumber}/{dateOfBirth}/{gender}/{selectedDate}/{birthLocation}")]
         [Route("predictions/get/{accountNumber}/" +
                "{dateOfBirth}/{gender}/{selectedDate}/{timeOfBirth}/{birthLocation}")]
-        public JsonResult GetPredictions(string accountNumber, DateTime dateOfBirth, EGender gender, DateTime selectedDate, string timeOfBirth = "", string birthLocation = "")
+        public JsonResult GetPredictions(string accountNumber, DateTime dateOfBirth, EGender gender, DateTime selectedDate, string timeOfBirth = "", string birthLocation = "", string userTimeZoneId = "")
         {
             return Validate(accountNumber, membership =>
             {
@@ -96,25 +105,40 @@ namespace K9.WebApplication.Controllers
                     return InvalidAccountNumberResult();
                 }
 
+                if (!DateTimeHelper.TryParseBirthTime(timeOfBirth, out var birthTime))
+                    return InvalidBirthTimeResult();
+
+                // An explicit current zone takes precedence over the member's saved
+                // preference. Legacy callers without either use UTC.
+                var predictionZone = string.IsNullOrWhiteSpace(userTimeZoneId)
+                    ? My.UserService.GetUserPreference(membership.UserId, Constants.SessionConstants.UserTimeZone, "UTC")
+                    : userTimeZoneId;
+                if (!DateTimeHelper.IsValidTimeZone(predictionZone))
+                    return Json(new { success = false, statusCode = 400, error = "invalid_prediction_timezone" }, JsonRequestBehavior.AllowGet);
+
                 var userInfo = GetUserInfo(membership);
 
+                var birthZone = DateTimeHelper.ResolveTimeZone(birthLocation);
+                if (!DateTimeHelper.IsValidTimeZone(birthZone)) return InvalidBirthZoneResult();
                 var personModel = new PersonModel
                 {
-                    DateOfBirth = dateOfBirth.Add(DateTimeHelper.ParseTime(timeOfBirth)),
+                    DateOfBirth = DateTime.SpecifyKind(dateOfBirth.Date.Add(birthTime), DateTimeKind.Unspecified),
+                    TimeOfBirth = birthTime,
                     Gender = gender,
-                    BirthTimeZoneId = DateTimeHelper.ResolveTimeZone(birthLocation)
+                    BirthTimeZoneId = birthZone
                 };
                 var model = new NineStarKiModel(personModel)
                 {
                     SelectedDate = selectedDate
                 };
 
-                var displayFor = selectedDate.Date == DateTime.Today ? EDisplayDataForPeriod.Now : EDisplayDataForPeriod.SelectedDate;
+                selectedDate = DateTime.SpecifyKind(selectedDate, DateTimeKind.Unspecified);
+                var localToday = DateTimeHelper.ConvertToLocaleDateTime(DateTime.UtcNow, predictionZone).Date;
+                var displayFor = selectedDate.Date == localToday && selectedDate.TimeOfDay == TimeSpan.Zero
+                    ? EDisplayDataForPeriod.Now : EDisplayDataForPeriod.SelectedDate;
 
                 model = _nineStarKiService.CalculateNineStarKiProfile(model.PersonModel, false, false, selectedDate,
-                    userInfo.CalculationMethod, userInfo.CalculatorType, true, false, personModel.BirthTimeZoneId, EHousesDisplay.SolarHouse, false, false, displayFor);
-                model.SelectedDate = selectedDate;
-
+                    userInfo.CalculationMethod, userInfo.CalculatorType, true, false, predictionZone, EHousesDisplay.SolarHouse, false, false, displayFor);
                 return Json(new
                 {
                     success = true,
@@ -131,6 +155,8 @@ namespace K9.WebApplication.Controllers
             });
         }
 
+        // Query parameters may supply either birth time; omitted times are midnight.
+        [Route("compatibility/get/{accountNumber}/{firstPersonName}/{firstPersonDateOfBirth}/{firstPersonGender}/{secondPersonName}/{secondPersonDateOfBirth}/{secondPersonGender}")]
         [Route("compatibility/get/{accountNumber}/" +
                "{firstPersonName}/{firstPersonDateOfBirth}/{firstPersonGender}/" +
                "{secondPersonName}/{secondPersonDateOfBirth}/{secondPersonGender}/" +
@@ -150,19 +176,30 @@ namespace K9.WebApplication.Controllers
 
                 var userInfo = GetUserInfo(membership);
 
+                if (!DateTimeHelper.TryParseBirthTime(firstPersonTimeOfBirth, out var firstBirthTime) ||
+                    !DateTimeHelper.TryParseBirthTime(secondPersonTimeOfBirth, out var secondBirthTime))
+                    return InvalidBirthTimeResult();
+
+                var firstBirthZone = DateTimeHelper.ResolveTimeZone(firstPersonBirthLocation);
+                var secondBirthZone = DateTimeHelper.ResolveTimeZone(secondPersonBirthLocation);
+                if (!DateTimeHelper.IsValidTimeZone(firstBirthZone) || !DateTimeHelper.IsValidTimeZone(secondBirthZone))
+                    return InvalidBirthZoneResult();
+
                 var personModel1 = new PersonModel
                 {
                     Name = firstPersonName,
-                    DateOfBirth = firstPersonDateOfBirth.Add(DateTimeHelper.ParseTime(firstPersonTimeOfBirth)),
+                    DateOfBirth = DateTime.SpecifyKind(firstPersonDateOfBirth.Date.Add(firstBirthTime), DateTimeKind.Unspecified),
+                    TimeOfBirth = firstBirthTime,
                     Gender = firstPersonGender,
-                    BirthTimeZoneId = DateTimeHelper.ResolveTimeZone(firstPersonBirthLocation)
+                    BirthTimeZoneId = firstBirthZone
                 };
                 var personModel2 = new PersonModel
                 {
                     Name = secondPersonName,
-                    DateOfBirth = secondPersonDateOfBirth.Add(DateTimeHelper.ParseTime(secondPersonTimeOfBirth)),
+                    DateOfBirth = DateTime.SpecifyKind(secondPersonDateOfBirth.Date.Add(secondBirthTime), DateTimeKind.Unspecified),
+                    TimeOfBirth = secondBirthTime,
                     Gender = secondPersonGender,
-                    BirthTimeZoneId = DateTimeHelper.ResolveTimeZone(secondPersonBirthLocation)
+                    BirthTimeZoneId = secondBirthZone
                 };
 
 
@@ -266,6 +303,16 @@ namespace K9.WebApplication.Controllers
             }
 
             return method.Invoke(membership);
+        }
+
+        private JsonResult InvalidBirthZoneResult()
+        {
+            return Json(new { success = false, statusCode = 400, error = "invalid_birth_location" }, JsonRequestBehavior.AllowGet);
+        }
+
+        private JsonResult InvalidBirthTimeResult()
+        {
+            return Json(new { success = false, statusCode = 400, error = "invalid_birth_time" }, JsonRequestBehavior.AllowGet);
         }
 
         private JsonResult InvalidApiKeyResult()

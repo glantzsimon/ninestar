@@ -24,19 +24,30 @@ namespace K9.SharedLibrary.Helpers
             }
         }
 
+        public static bool IsValidTimeZone(string timeZoneId)
+        {
+            if (string.IsNullOrWhiteSpace(timeZoneId)) return false;
+            try
+            {
+                TZConvert.GetTimeZoneInfo(ValidateTimeZoneId(timeZoneId));
+                return true;
+            }
+            catch (TimeZoneNotFoundException) { return false; }
+            catch (InvalidTimeZoneException) { return false; }
+            catch (ArgumentException) { return false; }
+        }
+
+        private static TimeZoneInfo GetTimeZone(string timeZoneId)
+        {
+            return string.IsNullOrWhiteSpace(timeZoneId)
+                ? TimeZoneInfo.Utc
+                : TZConvert.GetTimeZoneInfo(ValidateTimeZoneId(timeZoneId));
+        }
+
         public static DateTime ConvertToLocaleDateTime(DateTime rawdateTime, string timeZoneId)
         {
             rawdateTime = DateTime.SpecifyKind(rawdateTime, DateTimeKind.Utc);
-            TimeZoneInfo tz;
-            try
-            {
-                tz = TZConvert.GetTimeZoneInfo(ValidateTimeZoneId(timeZoneId));
-            }
-            catch
-            {
-                // fallback to GMT if unknown
-                tz = TimeZoneInfo.FindSystemTimeZoneById("GMT Standard Time");
-            }
+            TimeZoneInfo tz = GetTimeZone(timeZoneId);
             return TimeZoneInfo.ConvertTimeFromUtc(rawdateTime, tz);
         }
 
@@ -48,38 +59,33 @@ namespace K9.SharedLibrary.Helpers
             if (string.IsNullOrEmpty(timeZoneId))
                 return DateTime.SpecifyKind(rawDateTime, DateTimeKind.Utc);
 
-            TimeZoneInfo tz;
-            try
-            {
-                tz = TZConvert.GetTimeZoneInfo(ValidateTimeZoneId(timeZoneId));
-            }
-            catch
-            {
-                // fallback to GMT if unknown
-                tz = TimeZoneInfo.FindSystemTimeZoneById("GMT Standard Time");
-            }
-
+            TimeZoneInfo tz = GetTimeZone(timeZoneId);
             DateTime localTime = DateTime.SpecifyKind(rawDateTime, DateTimeKind.Unspecified);
 
-            // adjust if invalid due to DST transitions
+            // Preserve the existing forward adjustment for a skipped DST hour.
+            // Some zones have non-hour transitions, so advance until valid.
+            if (tz.IsInvalidTime(localTime)) localTime = localTime.AddHours(1);
+            for (int minutes = 0; tz.IsInvalidTime(localTime) && minutes < 1440; minutes++)
+                localTime = localTime.AddMinutes(1);
             if (tz.IsInvalidTime(localTime))
-                localTime = localTime.AddHours(1);
+                throw new ArgumentException("Invalid local time.", nameof(rawDateTime));
 
-            try
-            {
-                return TimeZoneInfo.ConvertTimeToUtc(localTime, tz);
-            }
-            catch
-            {
-                // ultimate fallback
-                return DateTime.SpecifyKind(rawDateTime, DateTimeKind.Utc);
-            }
+            // An unqualified wall-clock time in the autumn overlap is ambiguous.
+            // Use the smaller (standard) offset consistently.
+            if (tz.IsAmbiguousTime(localTime))
+                return new DateTimeOffset(localTime, tz.GetAmbiguousTimeOffsets(localTime).Min()).UtcDateTime;
+
+            return TimeZoneInfo.ConvertTimeToUtc(localTime, tz);
         }
 
         public static string ResolveTimeZone(string userInput)
         {
+            if (string.IsNullOrWhiteSpace(userInput)) return "";
             string input = userInput.Trim().ToLowerInvariant();
             var allTimezones = TZConvert.KnownIanaTimeZoneNames;
+
+            var exact = allTimezones.FirstOrDefault(tz => tz.Equals(input, StringComparison.OrdinalIgnoreCase));
+            if (exact != null) return exact;
 
             // Try to find exact match by location part
             var match = allTimezones
@@ -94,6 +100,15 @@ namespace K9.SharedLibrary.Helpers
                 .FirstOrDefault(tz => tz.ToLowerInvariant().Contains(input));
 
             return match ?? "";
+        }
+
+        public static bool TryParseBirthTime(string time, out TimeSpan result)
+        {
+            result = TimeSpan.Zero;
+            if (string.IsNullOrWhiteSpace(time)) return true;
+
+            return TimeSpan.TryParse(time.Trim().Replace("-", ":"), out result)
+                && result >= TimeSpan.Zero && result < TimeSpan.FromDays(1);
         }
 
         public static TimeSpan ParseTime(string time)

@@ -149,7 +149,9 @@ namespace K9.WebApplication.Models
             IsCompatibility = isCompatibility;
             UserTimeZoneId = string.IsNullOrEmpty(userTimeZoneId) ? Current.UserTimeZoneId : userTimeZoneId;
             SelectedDate = selectedDate ?? DateTime.UtcNow;
-            SelectedLocaDateTime = DateTimeHelper.ConvertToLocaleDateTime(SelectedDate.Value, UserTimeZoneId);
+            SelectedLocaDateTime = SelectedDate.Value.Kind == DateTimeKind.Utc
+                ? DateTimeHelper.ConvertToLocaleDateTime(SelectedDate.Value, UserTimeZoneId)
+                : DateTime.SpecifyKind(SelectedDate.Value, DateTimeKind.Unspecified);
             CalculationMethod = calculationMethod;
             CalculatorType = IsCompatibility ? ECalculatorType.Advanced : calculatorType ?? CalculatorType;
             HousesDisplay = housesDisplay;
@@ -1553,6 +1555,13 @@ namespace K9.WebApplication.Models
 
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
+            if (!string.IsNullOrWhiteSpace(UserTimeZoneId) && !DateTimeHelper.IsValidTimeZone(UserTimeZoneId))
+                yield return new ValidationResult(Base.Globalisation.Strings.ErrorMessages.FieldIsRequired, new[] { "UserTimeZoneId" });
+
+            if (PersonModel != null && !string.IsNullOrWhiteSpace(PersonModel.BirthTimeZoneId) &&
+                !DateTimeHelper.IsValidTimeZone(PersonModel.BirthTimeZoneId))
+                yield return new ValidationResult(Base.Globalisation.Strings.ErrorMessages.FieldIsRequired, new[] { "PersonModel.BirthTimeZoneId" });
+
             if (DisplayDataForPeriod == EDisplayDataForPeriod.SelectedDate && string.IsNullOrEmpty(UserTimeZoneId))
             {
                 yield return new ValidationResult(Base.Globalisation.Strings.ErrorMessages.FieldIsRequired, new[] { "UserTimeZoneId" });

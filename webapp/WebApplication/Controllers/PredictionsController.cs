@@ -2,6 +2,7 @@ using K9.WebApplication.Attributes;
 using K9.Base.DataAccessLayer.Enums;
 using K9.WebApplication.Enums;
 using K9.WebApplication.Helpers;
+using K9.SharedLibrary.Helpers;
 using K9.WebApplication.Models;
 using K9.WebApplication.Packages;
 using K9.WebApplication.Services;
@@ -87,6 +88,15 @@ namespace K9.WebApplication.Controllers
                     }
 
                     var invertYinEnergies = model.CalculationMethod == ECalculationMethod.Chinese;
+
+                    // Keep the current location independent of the birth location.
+                    if (!string.IsNullOrWhiteSpace(model.UserTimeZoneId) &&
+                        DateTimeHelper.IsValidTimeZone(model.UserTimeZoneId))
+                    {
+                        SessionHelper.SetCurrentUserTimeZone(model.UserTimeZoneId);
+                        if (Current.UserId > 0)
+                            My.UserService.UpdateUserPreference(Current.UserId, Constants.SessionConstants.UserTimeZone, model.UserTimeZoneId);
+                    }
 
                     // Set user calculation method preference cookie
                     UpdateUserPreferenceInt(Constants.SessionConstants.UserCalculationMethod,

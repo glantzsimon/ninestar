@@ -131,6 +131,7 @@
     @RenderSection("headerscripts", false)
     @RenderBody()
     @Html.Partial("_Footer")
+    @Html.Partial("_TimeZonePrompt")
 
     @* 🔥 Load scripts at the end for better performance *@
     @Scripts.Render("~/Scripts/js")

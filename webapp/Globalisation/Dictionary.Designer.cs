@@ -29056,6 +29056,33 @@ namespace K9.Globalisation {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Keep Current.
+        /// </summary>
+        public static string KeepCurrentTimeZone {
+            get {
+                return ResourceManager.GetString("KeepCurrentTimeZone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your browser uses {0}. Your saved current time zone is {1}. Would you like to update your predictions and houses?.
+        /// </summary>
+        public static string TimeZoneChangeMessage {
+            get {
+                return ResourceManager.GetString("TimeZoneChangeMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Update Your Time Zone?.
+        /// </summary>
+        public static string TimeZoneChangeTitle {
+            get {
+                return ResourceManager.GetString("TimeZoneChangeTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Current Time Zone.
         /// </summary>
         public static string CurrentTimeZone {

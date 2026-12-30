@@ -14648,4 +14648,13 @@
   <data name="UnreachableEmailsUpdateFailed" xml:space="preserve">
     <value>Update failed or incomplete; check the application log and retry</value>
   </data>
+  <data name="TimeZoneChangeTitle" xml:space="preserve">
+    <value>Update Your Time Zone?</value>
+  </data>
+  <data name="TimeZoneChangeMessage" xml:space="preserve">
+    <value>Your browser uses {0}. Your saved current time zone is {1}. Would you like to update your predictions and houses?</value>
+  </data>
+  <data name="KeepCurrentTimeZone" xml:space="preserve">
+    <value>Keep Current</value>
+  </data>
 </root>

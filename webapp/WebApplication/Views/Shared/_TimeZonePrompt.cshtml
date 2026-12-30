@@ -1,0 +1,27 @@
+@using K9.SharedLibrary.Models
+@using K9.Base.WebApplication.Helpers
+@using K9.Globalisation
+@using K9.WebApplication.Constants
+@using SessionHelper = K9.WebApplication.Helpers.SessionHelper
+@using Current = K9.WebApplication.Helpers.Current
+
+<div id="time-zone-prompt-template" hidden
+     data-current-zone="@SessionHelper.GetStringValue(SessionConstants.UserTimeZone)"
+     data-user-id="@Current.UserId"
+     data-initial-url="@Url.Action("SetCurrentUserTimeZone", "Account")"
+     data-update-url="@Url.Action("UpdateCurrentUserTimeZone", "Account")"
+     data-message="@Dictionary.TimeZoneChangeMessage"
+     data-title="@Dictionary.TimeZoneChangeTitle">
+    <form>
+        @Html.AntiForgeryToken()
+    </form>
+    <div class="time-zone-prompt-content">
+        <strong class="time-zone-prompt-title"></strong>
+        <p class="time-zone-prompt-message mb-2"></p>
+        <div class="time-zone-prompt-actions d-flex flex-wrap">
+            @Html.BootstrapButton(K9.Base.Globalisation.Dictionary.Update, "btn-primary time-zone-update mr-2", EButtonType.Button)
+            @Html.BootstrapButton(Dictionary.KeepCurrentTimeZone, "btn-default time-zone-keep", EButtonType.Button)
+        </div>
+        <span class="time-zone-prompt-error" role="status" hidden>@Dictionary.NetworkError</span>
+    </div>
+</div>

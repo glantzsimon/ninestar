@@ -1634,6 +1634,7 @@
     <Content Include="Views\PersonalChart\_ProfilePills.cshtml" />
     <Content Include="Views\Shared\_AudioFilesDisplay.cshtml" />
     <Content Include="Views\Shared\_CookieWarning.cshtml" />
+    <Content Include="Views\Shared\_TimeZonePrompt.cshtml" />
     <Content Include="Views\Shared\_DocumentFilesDisplay.cshtml" />
     <Content Include="Views\Shared\_ImageFilesDisplay.cshtml" />
     <Content Include="Views\Shared\_LinkPreview.cshtml" />

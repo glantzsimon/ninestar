@@ -21,11 +21,12 @@ namespace K9.WebApplication.Services
         private readonly IEmailTemplateService _emailTemplateService;
         private readonly IEmailQueueService _emailQueueService;
         private readonly IAccountService _accountService;
+        private readonly IUserService _userService;
         private readonly IAstronomyService _astronomyService;
         private readonly INineStarKiService _nineStarKiService;
         private readonly IAIService _aiService;
 
-        public ReportsService(INineStarKiBasePackage my, IRepository<Promotion> promotionsRepository, IRepository<UserPromotion> userPromotionsRepository, IRepository<UserMembership> userMembershipsRepository, IRepository<UserOTP> userOtpRepository, IRepository<MembershipOption> membershipOptionsRepository, IContactService contactService, IEmailTemplateService emailTemplateService, IEmailQueueService emailQueueService, IAccountService accountService,
+        public ReportsService(INineStarKiBasePackage my, IRepository<Promotion> promotionsRepository, IRepository<UserPromotion> userPromotionsRepository, IRepository<UserMembership> userMembershipsRepository, IRepository<UserOTP> userOtpRepository, IRepository<MembershipOption> membershipOptionsRepository, IContactService contactService, IEmailTemplateService emailTemplateService, IEmailQueueService emailQueueService, IAccountService accountService, IUserService userService,
             IAstronomyService astronomyService, INineStarKiService nineStarKiService, IAIService aiService)
             : base(my)
         {
@@ -37,6 +38,7 @@ namespace K9.WebApplication.Services
             _emailTemplateService = emailTemplateService;
             _emailQueueService = emailQueueService;
             _accountService = accountService;
+            _userService = userService;
             _astronomyService = astronomyService;
             _nineStarKiService = nineStarKiService;
             _aiService = aiService;
@@ -67,7 +69,7 @@ namespace K9.WebApplication.Services
                 BirthTimeZoneId = myAccount.UserInfo.BirthTimeZoneId
             };
 
-            var currentZone = My.UserService.GetUserPreference(myAccount.User.Id, Constants.SessionConstants.UserTimeZone, "UTC");
+            var currentZone = _userService.GetUserPreference(myAccount.User.Id, Constants.SessionConstants.UserTimeZone, "UTC");
             var now = new DateTime(DateTimeHelper.ConvertToLocaleDateTime(DateTime.UtcNow, currentZone).Year, 2, 5);
             var lichun = _astronomyService.GetLichun(now, currentZone);
 

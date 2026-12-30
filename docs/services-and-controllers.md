@@ -150,3 +150,10 @@ Source review did not execute the Windows/.NET Framework application, encrypted 
 `CalculateNineStarKiProfile` uses the birth zone only for natal calculations. Prediction calculations use the independently supplied current zone, defaulting to UTC for legacy callers without one. Now uses the actual UTC instant for instant-based calculations and the current location's date for daily rows. A selected local time is interpreted in the supplied current zone. Local display values are not converted a second time. Cache identities include the effective zone and selected date.
 
 The planner accepts the birth date and time separately and combines them once. Saved mobile and calendar preferences default to UTC when no current zone has been saved. The website browser detection fills an absent preference without replacing an explicitly saved one. The legacy API accepts omitted birth times as midnight and an optional current-zone query parameter for predictions. Plugin changes are tracked separately.
+
+
+### Current timezone prompt and report dependencies
+
+The shared website layout compares the browser's IANA timezone with the current-location preference. It offers a persistent Toastify prompt with Update and Keep Current actions. Dismissal is remembered per account and zone pair in browser storage. Accepting updates only the current timezone through an antiforgery-protected POST and reloads the page. Birth timezone is unchanged. An absent preference is initialised through the existing detection endpoint. Prompt text is backed by Dictionary resources.
+
+ReportsService receives IUserService through constructor injection to read the report owner's saved timezone. Its Autofac registration is per lifetime scope to match the injected user service.

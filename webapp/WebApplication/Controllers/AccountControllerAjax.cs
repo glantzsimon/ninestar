@@ -1,4 +1,5 @@
 ﻿using System.Web.Mvc;
+using K9.WebApplication.Constants;
 using K9.WebApplication.Helpers;
 using DateTimeHelper = K9.SharedLibrary.Helpers.DateTimeHelper;
 
@@ -35,6 +36,21 @@ namespace K9.WebApplication.Controllers
             }
             SessionHelper.SetCurrentUserTimeZone(value);
             return Json(new { success = true }, JsonRequestBehavior.AllowGet);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Route("account/update-user-timezone")]
+        public JsonResult UpdateCurrentUserTimeZone(string value)
+        {
+            if (!DateTimeHelper.IsValidTimeZone(value))
+                return Json(new { success = false });
+
+            if (Current.UserId > 0)
+                My.UserService.UpdateUserPreference(Current.UserId, SessionConstants.UserTimeZone, value);
+
+            SessionHelper.SetCurrentUserTimeZone(value);
+            return Json(new { success = true });
         }
 
         [Route("account/resend-activation-code")]

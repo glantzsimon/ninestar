@@ -341,11 +341,96 @@
 
 	    payWall().init();
 
-        var userLocaleSet = @((!string.IsNullOrWhiteSpace(K9.WebApplication.Helpers.SessionHelper.GetValue(K9.WebApplication.Constants.SessionConstants.UserTimeZone)?.ToString())).ToString().ToLower());
-        if (!userLocaleSet)
-        {
-            userLocale().init("@Url.Action("SetCurrentUserTimeZone", "Account")");
-        }
+        initTimeZonePrompt();
 	});
+
+
+    function initTimeZonePrompt() {
+        var template = $("#time-zone-prompt-template");
+        if (!template.length || !window.Intl || !Intl.DateTimeFormat) return;
+
+        var detected;
+        try {
+            detected = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        } catch (e) {
+            return;
+        }
+        if (!detected) return;
+
+        var current = template.attr("data-current-zone");
+        if (!current) {
+            userLocale().init(template.attr("data-initial-url"));
+            return;
+        }
+        function canonicalZone(zone) {
+            try {
+                return new Intl.DateTimeFormat("en", { timeZone: zone }).resolvedOptions().timeZone;
+            } catch (e) {
+                return zone;
+            }
+        }
+        if (canonicalZone(current) === canonicalZone(detected) || typeof Toastify !== "function") return;
+
+        var key = "NineStarKi.TimeZonePrompt.v1:" + template.attr("data-user-id") + ":" + current + ":" + detected;
+        try {
+            if (localStorage.getItem(key)) return;
+        } catch (e) { }
+
+        var content = template.find(".time-zone-prompt-content").clone();
+        content.find(".time-zone-prompt-title").text(template.attr("data-title"));
+        var message = template.attr("data-message").replace(/\{([01])\}/g, function (_, index) {
+            return index === "0" ? detected : current;
+        });
+        content.find(".time-zone-prompt-message").text(message);
+
+        var saving = false;
+        var toast = Toastify({
+            node: content[0],
+            duration: -1,
+            gravity: "top",
+            position: "center",
+            className: "toast-custom toast-info",
+            close: true,
+            callback: function () {
+                if (!saving) {
+                    try { localStorage.setItem(key, "dismissed"); } catch (e) { }
+                }
+            }
+        }).showToast();
+
+        content.find(".time-zone-keep").on("click", function (event) {
+            event.preventDefault();
+            toast.hideToast();
+        });
+        content.find(".time-zone-update").on("click", function (event) {
+            event.preventDefault();
+            if (saving) return;
+            saving = true;
+            var buttons = content.find("button");
+            buttons.prop("disabled", true);
+            content.find(".time-zone-prompt-error").prop("hidden", true);
+            $.ajax({
+                url: template.attr("data-update-url"),
+                type: "POST",
+                data: {
+                    value: detected,
+                    __RequestVerificationToken: template.find('input[name="__RequestVerificationToken"]').val()
+                },
+                global: false
+            }).done(function (response) {
+                if (response && response.success) {
+                    window.location.reload();
+                    return;
+                }
+                saving = false;
+                buttons.prop("disabled", false);
+                content.find(".time-zone-prompt-error").prop("hidden", false);
+            }).fail(function () {
+                saving = false;
+                buttons.prop("disabled", false);
+                content.find(".time-zone-prompt-error").prop("hidden", false);
+            });
+        });
+    }
 
 </script>

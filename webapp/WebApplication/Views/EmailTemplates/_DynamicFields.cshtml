@@ -19,15 +19,37 @@
 <script type="text/javascript">
 
     $("#dynamicFields").on("keydown", function (event) {
-        if (event.ctrlKey && event.key === "c") {
-            let selectedOptions = $(this).find("option:selected").map(function () {
-                return $(this).text();
-            }).get().join("\n");
+        if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "c") return;
 
-            if (selectedOptions) {
-                navigator.clipboard.writeText(selectedOptions)
-                    .catch(err => console.error("Failed to copy:", err));
+        const selectedOptions = $(this).find("option:selected").map(function () {
+            return $(this).text();
+        }).get().join("\n");
+
+        if (!selectedOptions) return;
+
+        event.preventDefault();
+
+        function copyWithSelection() {
+            const focusedElement = document.activeElement;
+            const $input = $("<textarea>").css({
+                position: "fixed",
+                left: "-9999px",
+                top: "0"
+            }).val(selectedOptions).appendTo("body");
+
+            $input[0].select();
+            try {
+                document.execCommand("copy");
+            } finally {
+                $input.remove();
+                if (focusedElement) focusedElement.focus();
             }
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(selectedOptions).catch(copyWithSelection);
+        } else {
+            copyWithSelection();
         }
     });
 

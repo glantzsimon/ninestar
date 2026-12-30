@@ -45,7 +45,7 @@
 <div class="footer-copyright">
     <div class="container">
         <p>@Html.Raw(termsText) </p>
-        <p><button type="button" class="btn btn-default cookie-preferences-open">@Dictionary.CookieManagePreferences</button></p>
+        <p>@Html.BootstrapButton(Dictionary.CookieManagePreferences, "btn-default cookie-preferences-open", EButtonType.Button)</p>
         <p>&copy; @Dictionary.NineStarKiAstrology @DateTime.Now.Year - @K9.Base.Globalisation.Dictionary.AllRightsReserved.</p>
     </div>
 </div>

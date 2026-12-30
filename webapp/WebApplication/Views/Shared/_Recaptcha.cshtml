@@ -1,34 +1,24 @@
-@using K9.WebApplication.Services
 @if (!K9.WebApplication.Helpers.Environment.IsDebug)
 {
-    if (CookieService.Allows(4))
-    {
-        <script>
-            function verifyCallback(response) {
-                if (response.length > 0) enableButtons(true);
-            }
+    <script>
+        function verifyCallback(response) {
+            if (response.length > 0) enableButtons(true);
+        }
 
-            function enableButtons(value) {
-                $("#recaptcha-buttons-container").find("a, button").prop("disabled", !value);
-            }
+        function enableButtons(value) {
+            $("#recaptcha-buttons-container").find("a, button").prop("disabled", !value);
+        }
 
-            function onloadCallback() {
-                grecaptcha.render("recaptcha-container", {
-                    sitekey: "@ViewBag.RecaptchaSiteKey",
-                    callback: verifyCallback
-                });
-            }
+        function onloadCallback() {
+            grecaptcha.render("recaptcha-container", {
+                sitekey: "@ViewBag.RecaptchaSiteKey",
+                callback: verifyCallback
+            });
+        }
 
-            $(function() { enableButtons(false); });
-        </script>
-        <script src="https://www.google.com/recaptcha/api.js?onload=onloadCallback&render=explicit" async defer></script>
-    }
-    else
-    {
-        <p>@Dictionary.CookieCaptchaRequired</p>
-        <button type="button" class="btn btn-default cookie-preferences-open">@Dictionary.CookieManagePreferences</button>
-        <script>$(function() { $("#recaptcha-buttons-container").find("a, button").prop("disabled", true); });</script>
-    }
+        $(function() { enableButtons(false); });
+    </script>
+    <script src="https://www.google.com/recaptcha/api.js?onload=onloadCallback&render=explicit" async defer></script>
 }
 else
 {

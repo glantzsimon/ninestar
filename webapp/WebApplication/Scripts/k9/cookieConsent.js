@@ -14,7 +14,7 @@
         return /^v1\.[0-7]$/.test(value) ? Number(value.split(".")[1]) : null;
     }
     function allows(category) {
-        var bit = { analytics: 1, memory: 2, captcha: 4 }[category] || 0;
+        var bit = { analytics: 1, memory: 2 }[category] || 0;
         return choice !== null && (choice & bit) === bit && bit !== 0;
     }
     function loadAnalytics() {
@@ -33,8 +33,8 @@
         tag.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(analyticsId);
         document.head.appendChild(tag);
     }
-    function save(analytics, memory, captcha) {
-        var next = (analytics ? 1 : 0) | (memory ? 2 : 0) | (captcha ? 4 : 0);
+    function save(analytics, memory) {
+        var next = (analytics ? 1 : 0) | (memory ? 2 : 0);
         document.cookie = name + "=" + version + "." + next + "; Path=" + path +
             "; Max-Age=15552000; SameSite=Lax" + (window.location.protocol === "https:" ? "; Secure" : "");
         if (readChoice() !== next) return false;
@@ -75,24 +75,22 @@
         var details = panel.querySelector(".cookie-consent-details");
         var analytics = document.getElementById("cookie-analytics");
         var memory = document.getElementById("cookie-memory");
-        var captcha = document.getElementById("cookie-captcha");
         function showPreferences() {
             analytics.checked = allows("analytics");
             memory.checked = allows("memory");
-            captcha.checked = allows("captcha");
             details.hidden = false;
             panel.hidden = false;
             analytics.focus();
         }
-        function finish(a, m, c) {
-            if (save(a, m, c)) panel.hidden = true;
+        function finish(a, m) {
+            if (save(a, m)) panel.hidden = true;
             else panel.querySelector(".cookie-consent-error").hidden = false;
         }
         panel.hidden = choice !== null;
-        panel.querySelector(".cookie-accept").addEventListener("click", function () { finish(true, true, true); });
-        panel.querySelector(".cookie-reject").addEventListener("click", function () { finish(false, false, false); });
+        panel.querySelector(".cookie-accept").addEventListener("click", function () { finish(true, true); });
+        panel.querySelector(".cookie-reject").addEventListener("click", function () { finish(false, false); });
         panel.querySelector(".cookie-manage").addEventListener("click", showPreferences);
-        panel.querySelector(".cookie-save").addEventListener("click", function () { finish(analytics.checked, memory.checked, captcha.checked); });
+        panel.querySelector(".cookie-save").addEventListener("click", function () { finish(analytics.checked, memory.checked); });
         document.querySelectorAll(".cookie-preferences-open").forEach(function (button) {
             button.addEventListener("click", showPreferences);
         });

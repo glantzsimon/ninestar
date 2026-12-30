@@ -28206,7 +28206,7 @@ namespace K9.Globalisation {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to We use essential cookies to keep the site working. With your permission, we also use Google Analytics, remember calculator inputs on this device, and enable Google reCAPTCHA for protected forms. You can change your choices at any time using Cookie Preferences in the footer..
+        ///   Looks up a localized string similar to We use essential cookies for sign-in and security, including Google reCAPTCHA on protected forms. With your permission, we use Google Analytics and remember calculator inputs on this device. Change these choices at any time in Cookie Preferences in the footer..
         /// </summary>
         public static string CookieConsentDescription {
             get {

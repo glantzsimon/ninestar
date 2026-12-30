@@ -1,3 +1,5 @@
+@using K9.Base.WebApplication.Helpers
+@using EButtonType = K9.SharedLibrary.Models.EButtonType
 
 <section id="cookie-consent" class="cookie-consent" aria-labelledby="cookie-consent-title" hidden>
     <div class="cookie-consent-inner">
@@ -7,19 +9,17 @@
         </p>
         <div class="cookie-consent-details" hidden>
             <p>@Dictionary.CookieEssentialDescription</p>
-            <label><input type="checkbox" id="cookie-analytics" /> @Dictionary.CookieAnalyticsLabel</label>
+            <label>@Html.CheckBox("cookie-analytics", false) @Dictionary.CookieAnalyticsLabel</label>
             <p>@Dictionary.CookieAnalyticsHelp</p>
-            <label><input type="checkbox" id="cookie-memory" /> @Dictionary.CookieCalculatorMemoryLabel</label>
+            <label>@Html.CheckBox("cookie-memory", false) @Dictionary.CookieCalculatorMemoryLabel</label>
             <p>@Dictionary.CookieCalculatorMemoryHelp</p>
-            <label><input type="checkbox" id="cookie-captcha" /> @Dictionary.CookieCaptchaLabel</label>
-            <p>@Dictionary.CookieCaptchaHelp</p>
-            <button type="button" class="btn btn-primary cookie-save">@Dictionary.CookieSavePreferences</button>
+            @Html.BootstrapButton(Dictionary.CookieSavePreferences, "btn-primary cookie-save", EButtonType.Button)
         </div>
         <p class="cookie-consent-error" role="alert" hidden>@Dictionary.CookieConsentError</p>
         <div class="cookie-consent-actions">
-            <button type="button" class="btn btn-default cookie-accept">@Dictionary.CookieAcceptOptional</button>
-            <button type="button" class="btn btn-default cookie-reject">@Dictionary.CookieRejectOptional</button>
-            <button type="button" class="btn btn-default cookie-manage">@Dictionary.CookieManagePreferences</button>
+            @Html.BootstrapButton(Dictionary.CookieAcceptOptional, "btn-default cookie-accept", EButtonType.Button)
+            @Html.BootstrapButton(Dictionary.CookieRejectOptional, "btn-default cookie-reject", EButtonType.Button)
+            @Html.BootstrapButton(Dictionary.CookieManagePreferences, "btn-default cookie-manage", EButtonType.Button)
         </div>
     </div>
 </section>

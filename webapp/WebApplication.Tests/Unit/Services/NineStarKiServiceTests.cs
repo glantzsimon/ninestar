@@ -212,7 +212,7 @@ namespace K9.WebApplication.Tests.Unit.Services
             {
                 Id = 42, BirthDate = new DateTime(1979, 6, 16), Gender = EGender.Male
             });
-            users.Setup(e => e.GetUserPreference(42, SessionConstants.UserTimeZone, info.BirthTimeZoneId)).Returns(timeZoneId);
+            users.Setup(e => e.GetUserPreference(42, SessionConstants.UserTimeZone, "UTC")).Returns(timeZoneId);
             users.Setup(e => e.GetUserPreference(42, SessionConstants.UserCalculationMethod, info.CalculationMethod)).Returns(info.CalculationMethod);
             users.Setup(e => e.GetUserPreference(42, SessionConstants.DefaultCalculatorType, info.CalculatorType)).Returns(info.CalculatorType);
             users.Setup(e => e.GetUserPreference(42, SessionConstants.UserHousesDisplay, info.HousesDisplay)).Returns(info.HousesDisplay);

@@ -2,6 +2,8 @@ using K9.Base.DataAccessLayer.Models;
 using K9.DataAccessLayer.Models;
 using K9.SharedLibrary.Models;
 using K9.WebApplication.Config;
+using K9.WebApplication.Helpers;
+using K9.WebApplication.Constants;
 using K9.WebApplication.Packages;
 using K9.WebApplication.Services;
 using Moq;
@@ -70,7 +72,8 @@ namespace K9.WebApplication.Tests.Unit.Services
         public void WeeklyBookingsBatchConsultationsAndLoadSelectedBookingOnce(bool noSlots)
         {
             var previous = HttpContext.Current;
-            HttpContext.Current = Helpers.Helpers.CreateHttpContextWithSession();
+            HttpContext.Current = K9.WebApplication.Tests.Unit.Helpers.Helpers.CreateHttpContextWithSession();
+            SessionHelper.SetCurrentUserTimeZone("Europe/London");
             try
             {
                 var selected = new Consultation { Id = 42 };

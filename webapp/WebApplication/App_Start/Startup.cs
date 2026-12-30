@@ -27,7 +27,6 @@ using System;
 using System.Configuration;
 using System.Data.Entity;
 using System.IO;
-using System.Linq;
 using System.Web.Mvc;
 using HtmlHelpers = K9.Base.WebApplication.Helpers.HtmlHelpers;
 
@@ -164,13 +163,6 @@ namespace K9.WebApplication
             {
                 var mediaService = scope.Resolve<IMediaService>();
                 mediaService.ScheduledHealthCheck(); // Run immediately
-            }
-
-            // Set SystemSettings
-            using (var scope = container.BeginLifetimeScope())
-            {
-                var repo = scope.Resolve<IRepository<SystemSetting>>();
-                DefaultValuesConfiguration.Instance.SystemSettings = repo.List().FirstOrDefault() ?? new SystemSetting();
             }
         }
 

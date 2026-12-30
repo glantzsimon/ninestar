@@ -4,8 +4,8 @@ using K9.DataAccessLayer.Models;
 using K9.SharedLibrary.Helpers;
 using K9.SharedLibrary.Models;
 using K9.WebApplication.Config;
+using K9.WebApplication.Services;
 using NLog;
-using System.Linq;
 using System.Web.Mvc;
 
 namespace K9.WebApplication.Packages
@@ -39,7 +39,7 @@ namespace K9.WebApplication.Packages
 
             UrlHelper = new UrlHelper(System.Web.HttpContext.Current.Request.RequestContext);
 
-            SystemSettings = _systemSettingsRepository.List().FirstOrDefault() ?? new SystemSetting();
+            SystemSettings = SystemSettingsService.Read(_systemSettingsRepository);
         }
 
         public ILogger Logger { get; }

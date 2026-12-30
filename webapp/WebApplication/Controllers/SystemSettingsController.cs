@@ -18,12 +18,6 @@ namespace K9.WebApplication.Controllers
             RecordBeforeCreate += SystemSettingsController_RecordBeforeCreate;
             RecordBeforeIndex += SystemSettingsController_RecordBeforeIndex;
             RecordBeforeUpdate += SystemSettingsController_RecordBeforeUpdate;
-            RecordUpdated += SystemSettingsController_RecordUpdated;
-        }
-
-        private void SystemSettingsController_RecordUpdated(object sender, Base.WebApplication.EventArgs.CrudEventArgs e)
-        {
-            My.DefaultValuesConfiguration.SystemSettings = (SystemSetting)e.Item;
         }
 
         private void SystemSettingsController_RecordBeforeUpdate(object sender, Base.WebApplication.EventArgs.CrudEventArgs e)
@@ -50,7 +44,7 @@ namespace K9.WebApplication.Controllers
         {
             if (Repository.GetCount() >= 1)
             {
-                throw new Exception("Only one Systme Settings record is allowed");
+                throw new Exception("Only one System Settings record is allowed");
             }
         }
 

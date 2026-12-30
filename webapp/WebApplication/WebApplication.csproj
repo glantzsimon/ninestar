@@ -746,6 +746,7 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Services\ContactService.cs" />
     <Compile Include="Services\CookieService.cs" />
+    <Compile Include="Services\SystemSettingsService.cs" />
     <Compile Include="Services\DonationService.cs" />
     <Compile Include="Services\IContactService.cs" />
     <Compile Include="Services\IDonationService.cs" />

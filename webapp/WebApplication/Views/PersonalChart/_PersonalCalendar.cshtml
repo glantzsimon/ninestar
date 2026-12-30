@@ -1,4 +1,4 @@
-@using K9.Base.WebApplication.Enums
+@using EButtonType = K9.SharedLibrary.Models.EButtonType
 @using K9.Base.WebApplication.Helpers
 @using K9.Globalisation
 @using K9.WebApplication.Enums
@@ -23,16 +23,16 @@
         <strong class="personal-calendar-expanded-title">@Dictionary.PersonalCalendar</strong>
         <div class="personal-calendar-toolbar">
             <div class="personal-calendar-navigation">
-                @Html.BootstrapButton("", "btn-default calendar-previous", EButtonType.Button, "fa-chevron-left")
+                @Html.BootstrapButton("", "btn-default calendar-previous", EButtonType.Default, "fa-chevron-left")
                 <strong class="personal-calendar-month" aria-live="polite"></strong>
-                @Html.BootstrapButton("", "btn-default calendar-next", EButtonType.Button, "fa-chevron-right")
-                @Html.BootstrapButton(Dictionary.Today, "btn-default calendar-today", EButtonType.Button)
+                @Html.BootstrapButton("", "btn-default calendar-next", EButtonType.Default, "fa-chevron-right")
+                @Html.BootstrapButton(Dictionary.Today, "btn-default calendar-today", EButtonType.Default)
             </div>
             <div class="personal-calendar-actions">
-                @Html.BootstrapButton(Dictionary.CopyCalendarLink, "btn-primary calendar-copy", EButtonType.Button, "fa-copy")
-                @Html.BootstrapButton(Dictionary.ExpandCalendar, "btn-default calendar-expand", EButtonType.Button, "fa-expand")
-                @Html.BootstrapButton("", "btn-link calendar-help", EButtonType.Button, "fa-question-circle")
-                <span class="calendar-disable-container" style="display: none;">@Html.BootstrapButton("", "btn-link calendar-disable", EButtonType.Button, "fa-unlink")</span>
+                @Html.BootstrapButton(Dictionary.CopyCalendarLink, "btn-primary calendar-copy", EButtonType.Primary, "fa-copy")
+                @Html.BootstrapButton(Dictionary.ExpandCalendar, "btn-default calendar-expand", EButtonType.Default, "fa-expand")
+                @Html.BootstrapButton("", "btn-link calendar-help", EButtonType.Link, "fa-question-circle")
+                <span class="calendar-disable-container" style="display: none;">@Html.BootstrapButton("", "btn-link calendar-disable", EButtonType.Link, "fa-unlink")</span>
             </div>
         </div>
         <div id="personal-calendar-help" class="collapse">
@@ -42,7 +42,7 @@
             </div>
         </div>
         <template id="personal-calendar-day-template">
-            @Html.BootstrapButton("", "personal-calendar-day", EButtonType.Button)
+            @Html.BootstrapButton("", "personal-calendar-day", EButtonType.Default)
         </template>
         <div class="personal-calendar-content">
             <div class="personal-calendar-grid">

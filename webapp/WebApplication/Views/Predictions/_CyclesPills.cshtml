@@ -1,5 +1,4 @@
 ﻿@using K9.SharedLibrary.Extensions
-@using K9.WebApplication.Config
 @using K9.WebApplication.Enums
 @using K9.DataAccessLayer.Enums
 @using K9.WebApplication.Extensions
@@ -48,7 +47,7 @@
             </a>
         </li>
 
-        @if (DefaultValuesConfiguration.Instance.SystemSettings.IsEnabledAlchemy)
+        @if (ViewBag.SystemSettings != null && ViewBag.SystemSettings.IsEnabledAlchemy)
         {
             <li>
                 <a data-toggle="tab" href="#alchemy">

@@ -239,8 +239,6 @@ namespace K9.WebApplication.Services
                     if (contact != null)
                         _package.ContactService.EnableMarketingEmails(contact.Name, !contact.IsUnsubscribed);
                     transaction.Commit();
-                    var settings = entity as SystemSetting;
-                    if (settings != null) _package.DefaultValuesConfiguration.SystemSettings = settings;
                     return Project(entity);
                 }
             }

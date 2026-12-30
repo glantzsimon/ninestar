@@ -157,3 +157,7 @@ The planner accepts the birth date and time separately and combines them once. S
 The shared website layout compares the browser's IANA timezone with the current-location preference. It offers a persistent Toastify prompt with Update and Keep Current actions. Dismissal is remembered per account and zone pair in browser storage. Accepting updates only the current timezone through an antiforgery-protected POST and reloads the page. Birth timezone is unchanged. An absent preference is initialised through the existing detection endpoint. Prompt text is backed by Dictionary resources.
 
 ReportsService receives IUserService through constructor injection to read the report owner's saved timezone. Its Autofac registration is per lifetime scope to match the injected user service.
+
+## System settings
+
+The persisted SystemSetting row is authoritative. The website package reads it once per request scope through SystemSettingsService.Read, and the chart and prediction views use that same request's settings. Email queue processing and SYSTEM-only error diagnostics read the database when needed. No application-wide configuration snapshot is used for these flags. Existing rows are preserved by the database seeder. The first row by ID is selected if legacy duplicates exist; investigate duplicates before removing any records. The admin screens prevent normal creation of a second record, but the database does not enforce a singleton constraint. Changes take effect on subsequent requests or job runs.

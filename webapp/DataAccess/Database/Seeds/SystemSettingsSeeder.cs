@@ -1,4 +1,5 @@
 ﻿using K9.DataAccessLayer.Models;
+using System;
 using System.Data.Entity;
 using System.Linq;
 
@@ -8,8 +9,9 @@ namespace K9.DataAccessLayer.Database.Seeds
     {
         public static void Seed(DbContext context)
         {
-            AddOrEditSystemSettings(context, new SystemSetting
+            AddIfMissing(context, new SystemSetting
             {
+                Name = Guid.NewGuid().ToString(),
                 IsPausedEmailJobQueue = false,
                 IsSendMembershipUpgradeReminders = false
             });
@@ -17,22 +19,13 @@ namespace K9.DataAccessLayer.Database.Seeds
             context.SaveChanges();
         }
 
-        private static void AddOrEditSystemSettings(DbContext context, SystemSetting setting)
+        private static void AddIfMissing(DbContext context, SystemSetting setting)
         {
             var entity = context.Set<SystemSetting>().FirstOrDefault();
-            
             if (entity == null)
             {
                 context.Set<SystemSetting>().Add(setting);
             }
-            else
-            {
-                entity.IsPausedEmailJobQueue = setting.IsPausedEmailJobQueue;
-                entity.IsSendMembershipUpgradeReminders = setting.IsSendMembershipUpgradeReminders;
-
-                context.Entry(entity).State = EntityState.Modified;
-            }
         }
-
     }
 }

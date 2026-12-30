@@ -309,6 +309,7 @@
     <Compile Include="Unit\Services\UnreachableEmailsTests.cs" />
     <Compile Include="Unit\Services\MailerTransportTests.cs" />
     <Compile Include="Unit\Services\ServicePerformanceTests.cs" />
+    <Compile Include="Unit\Services\SystemSettingsServiceTests.cs" />
     <Compile Include="Unit\Controllers\ApiCacheSafetyTests.cs" />
     <Compile Include="Unit\Controllers\DeploymentControllerTests.cs" />
     <Compile Include="Unit\Helpers\DeploymentTargetHelperTests.cs" />

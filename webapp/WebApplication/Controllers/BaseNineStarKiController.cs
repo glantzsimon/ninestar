@@ -45,6 +45,7 @@ namespace K9.WebApplication.Controllers
             SetCurrentUserPreferences(Current.UserId);
 
             ViewBag.DeviceType = GetDeviceType();
+            ViewBag.SystemSettings = My.SystemSettings;
         }
 
         public INineStarKiPackage My { get; }

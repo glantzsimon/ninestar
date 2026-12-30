@@ -138,7 +138,7 @@ namespace K9.WebApplication.Services
 
         public void ProcessQueue()
         {
-            var systemSettings = _systemSettingsRepository.List().FirstOrDefault() ?? new SystemSetting();
+            var systemSettings = SystemSettingsService.Read(_systemSettingsRepository);
             if (!systemSettings.IsPausedEmailJobQueue)
             {
                 var now = DateTime.Now;

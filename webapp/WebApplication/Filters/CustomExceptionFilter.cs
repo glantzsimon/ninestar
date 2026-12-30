@@ -56,7 +56,7 @@ namespace K9.WebApplication.Services
         {
             // Read the persisted setting afresh, so disabling it takes effect across worker processes.
             var repository = DependencyResolver.Current.GetService<IRepository<SystemSetting>>();
-            return repository?.List().FirstOrDefault()?.IsDisplayDetailedErrorsForSystemAccount == true;
+            return repository != null && SystemSettingsService.Read(repository).IsDisplayDetailedErrorsForSystemAccount;
         }
 
         private bool TryCreateDetailedResult(ExceptionContext filterContext, string controllerName, string actionName)

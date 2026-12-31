@@ -1,5 +1,15 @@
 # ChatGPT customer sign-in: implementation and safe rollout
 
+## Production configuration (31 December 2026)
+
+The owner switched the deployed MCP IIS application to production and confirmed the live website already has OAuth deployed. The tracked [web.config](web.config) now records both `NineStarKi__BaseUrl=https://9starkiastrology.com/` and `Mcp__OAuthAuthority=https://9starkiastrology.com/`. User OAuth remains enabled; optional mTLS remains disabled. Environment changes do not require a C# rebuild, but subsequent MCP publishes must retain these settings and the existing server-held secrets.
+
+The live website's registered public client ID is still `ninestar-chatgpt-integration`; its name does not select Integration. Keep this identifier and the existing exact callback unchanged. Changing the issuer requires a fresh ChatGPT connection through the live website; Integration-issued tokens must not be reused. Verify login host, a real reading and renewal after the original 15-minute access token expires. These production checks are not yet confirmed.
+
+The approved plugin ZIP 0.3.7 requests only `nine-star-ki.read`; its pending update must add `offline_access` to both `baseScopes` and `defaultScopes` in both MCP configuration files. Confirm the App-owned OAuth settings also request both scopes, then reconnect. This repository configuration update does not publish or update the plugin.
+
+The production instructions above supersede the old environment/deployment status statements below. Integration preparation remains applicable only to a separate Integration deployment.
+
 ## Renewable connections (23 October 2026)
 
 The code on master now supports authorization-code and refresh-token grants. See

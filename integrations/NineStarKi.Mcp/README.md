@@ -2,7 +2,17 @@
 
 Separate .NET 10 Streamable HTTP MCP bridge to the existing website at `9starkiastrology.com`. The connector has five tools; the original website and legacy Custom GPT are not modified by this connector.
 
-## Verified private deployment (16 October 2026)
+## Production IIS configuration
+
+The tracked [web.config](web.config) matches the owner's production IIS settings: both `NineStarKi__BaseUrl` and `Mcp__OAuthAuthority` use `https://9starkiastrology.com/`, with user OAuth enabled and optional mTLS disabled. The Web SDK publishes this configuration with the MCP application. Keep the upstream API and OAuth issuer in the same environment; the MCP hostname alone does not select the upstream website.
+
+The owner applied these production URLs directly in IIS on 31 December 2026. Production reconnect, reading and automatic-renewal validation remain outstanding. Existing Integration tokens are not production tokens; reconnect through the live website after changing issuer.
+
+Keep secrets in the existing server/app-pool configuration. The tracked file contains no API keys, diagnostic tokens or certificate secrets. For a separate Integration deployment, explicitly override both URLs together rather than changing the production source defaults.
+
+The live website's confirmed client ID remains `ninestar-chatgpt-integration`. This is an opaque public identifier, not a username or environment selector; preserve it and the exact registered callback. See [OAUTH-ROLLOUT.md](OAUTH-ROLLOUT.md) and [renewable connections](../../docs/oauth-refresh-tokens.md).
+
+## Historical private deployment (16 October 2026)
 
 - The **existing deployed build** at `https://mcp.9starkiastrology.com/mcp` responds with `{"status":"ready"}` at `/healthz`.
 - Without authorisation, `/mcp` returns HTTP 401.
@@ -24,22 +34,20 @@ The two independent MCP security gates are feature flags:
 | `Mcp__OpenAiRootCaPath` | Required when mTLS enabled; PEM downloaded from official OpenAI docs |
 | `Mcp__OpenAiIntermediateCaPath` | Required when mTLS enabled; Connectors CA PEM downloaded from official OpenAI docs |
 | `Mcp__RequireUserOAuth` | Optional boolean, defaults false. If true, requires a valid website-issued OAuth token for **every MCP request** |
-| `Mcp__OAuthAuthority` | Required when OAuth enabled; HTTPS issuer URL for the website's OAuth server, to be built |
+| `Mcp__OAuthAuthority` | Required when OAuth enabled; production issuer `https://9starkiastrology.com/` |
 | `NineStarKi__BaseUrl` | Optional; default `https://9starkiastrology.com/` |
 
-**Do not enable either flag yet.** The legacy private Bearer-token path remains functional when both are false. With both flags true, mTLS checks the calling ChatGPT service AND OAuth checks the individual website member; **mTLS never bypasses OAuth**. A real website OAuth issuer and its signing/JWKS endpoints are required before setting `Mcp__RequireUserOAuth=true`.
+Production explicitly enables user OAuth. The legacy private Bearer-token path remains functional when both flags are false. With both flags true, mTLS checks the calling ChatGPT service AND OAuth checks the individual website member; **mTLS never bypasses OAuth**. A real website OAuth issuer and its signing/JWKS endpoints are required before setting `Mcp__RequireUserOAuth=true`.
 
 `McpMemberAccountResolver` derives the upstream membership account number from the validated issuer-signed `membership_account` token claim in OAuth mode. Any user-supplied account number is ignored, preventing a user from borrowing another member's privileges. In private staging only, the explicit account number parameter is still permitted. The original website API independently validates current subscription status on each paid tool call.
 
 `get_i_ching` requires **no website membership**, although this first OAuth-resource implementation currently requires an OAuth connection to call the MCP server at all. Per-tool anonymous I Ching access is a separate future enhancement, not implemented yet.
 
-## Implementing the existing-website OAuth issuer
+## Existing-website OAuth issuer
 
-Read [OAUTH-ROLLOUT.md](OAUTH-ROLLOUT.md) for the implementation plan, integration contracts and required security tests.
+The website owns OAuth issuance through its existing login and OpenIddict 6.4.0. Keep the package family aligned at 6.4.0 for the VS2017 toolchain. All OAuth entity mappings and migrations belong to the existing `webapp/DataAccess` LocalDb model and migration history; do not recreate the removed isolated persistence project or scaffold another migration for an environment switch.
 
-OpenIddict 7.7.2 supports the existing ASP.NET MVC 5/OWIN and EF6 stack, so the issuer can reuse the website's existing login. **All Code First migrations must be generated in `webapp/DataAccess/Migrations` using the existing `LocalDb` model and migration history.** An earlier isolated OAuth persistence project was removed because it violated this rule; its metadata must not be reused. The corrected migration has **not yet been generated**. The website OAuth issuer (PKCE, registered redirect URIs, signed tokens and refresh/consent storage) is also not implemented.
-
-**Do not deploy the new MCP artifact or switch the plugin to OAuth** until the issuer, IIS mTLS settings, and browser login flow have been implemented and tested. The plugin configuration still targets the private prototype, so connection through ChatGPT itself is not yet working.
+Read [OAUTH-ROLLOUT.md](OAUTH-ROLLOUT.md) for current production configuration followed by historical implementation notes, and [OAuth refresh tokens](../../docs/oauth-refresh-tokens.md) for renewable connections. The owner confirms the live website already has the OAuth implementation deployed. Package approval does not establish production end-to-end validation.
 
 ## Build and tests
 

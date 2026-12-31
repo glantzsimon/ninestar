@@ -19,8 +19,8 @@
         <strong class="time-zone-prompt-title"></strong>
         <p class="time-zone-prompt-message mb-2"></p>
         <div class="time-zone-prompt-actions d-flex flex-wrap">
-            @Html.BootstrapButton(K9.Base.Globalisation.Dictionary.Update, "btn-primary time-zone-update mr-2", EButtonType.Primary)
-            @Html.BootstrapButton(Dictionary.KeepCurrentTimeZone, "btn-default time-zone-keep", EButtonType.Default)
+            @Html.BootstrapButton(K9.Base.Globalisation.Dictionary.Update, EButtonType.Primary, "btn-primary time-zone-update mr-2")
+            @Html.BootstrapButton(Dictionary.KeepCurrentTimeZone, EButtonType.Default, "btn-default time-zone-keep")
         </div>
         <span class="time-zone-prompt-error" role="status" hidden>@Dictionary.NetworkError</span>
     </div>

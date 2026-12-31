@@ -13,7 +13,7 @@ Check with the owner before adding unrequested user-facing explanatory or promot
 The owner requires UI controls to use existing K9 HTML helpers, rather than hand-written control markup or client-generated control HTML. Inspect comparable views and actual helper signatures before implementing UI.
 
 - Use `Html.BootstrapEditorFor` for editable model properties and `Html.BootstrapDisplayFor` for display properties, with existing editor/display templates and `EditorOptions`.
-- Use `Html.BeginBootstrapForm`, `Html.BootstrapButton` and `Html.BootstrapActionLinkButton` for forms and buttons. Reuse existing alert, panel, collapsible-panel and validation helpers.
+- Use `Html.BeginBootstrapForm`, `Html.BootstrapButton` and `Html.BootstrapActionLinkButton` for forms and buttons. For `BootstrapButton`, pass the button type enum before the CSS class, for example `Html.BootstrapButton(label, EButtonType.Primary, "btn-primary cookie-save")`. Verify the helper overload when adding optional arguments. Reuse existing alert, panel, collapsible-panel and validation helpers.
 - Use the existing `ToHtmlTable()` helper and `_LayoutFormWide.cshtml` for read-only administration results tables, following `EmailTemplates/SendEmailTemplateResults.cshtml`. Pass Dictionary-backed column labels and HTML-encode untrusted cell text before passing it to the helper, which renders cell HTML verbatim.
 - Model field labels through existing resource-backed metadata or `EditorOptions`; avoid separately hand-writing labels and inputs.
 - For dynamic UI, clone helper-rendered controls instead of creating raw button/input HTML in JavaScript.

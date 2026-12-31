@@ -13,13 +13,13 @@
             <p>@Dictionary.CookieAnalyticsHelp</p>
             <label>@Html.CheckBox("cookie-memory", false) @Dictionary.CookieCalculatorMemoryLabel</label>
             <p>@Dictionary.CookieCalculatorMemoryHelp</p>
-            @Html.BootstrapButton(Dictionary.CookieSavePreferences, "btn-primary cookie-save", EButtonType.Primary)
+            @Html.BootstrapButton(Dictionary.CookieSavePreferences, EButtonType.Primary, "btn-primary cookie-save")
         </div>
         <p class="cookie-consent-error" role="alert" hidden>@Dictionary.CookieConsentError</p>
         <div class="cookie-consent-actions">
-            @Html.BootstrapButton(Dictionary.CookieAcceptOptional, "btn-default cookie-accept", EButtonType.Default)
-            @Html.BootstrapButton(Dictionary.CookieRejectOptional, "btn-default cookie-reject", EButtonType.Default)
-            @Html.BootstrapButton(Dictionary.CookieManagePreferences, "btn-default cookie-manage", EButtonType.Default)
+            @Html.BootstrapButton(Dictionary.CookieAcceptOptional, EButtonType.Default, "btn-default cookie-accept")
+            @Html.BootstrapButton(Dictionary.CookieRejectOptional, EButtonType.Default, "btn-default cookie-reject")
+            @Html.BootstrapButton(Dictionary.CookieManagePreferences, EButtonType.Default, "btn-default cookie-manage")
         </div>
     </div>
 </section>

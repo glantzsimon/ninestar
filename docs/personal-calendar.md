@@ -108,3 +108,7 @@ Completed calendar requests now stop and hide their owned spinner/overlay synchr
 Detailed lunar-day calculation is performed only for the selected date, through GetLunarCalendarEntry and the same calendar batch builder. It is not repeated across the visible month. Its request/spinner/version are separate from month navigation; navigation, date changes and collapse invalidate and abort stale lunar reads. Both month and lunar-cycle GETs use read-only session access so lunar work cannot take an exclusive session lock ahead of navigation. The existing subscription/revocation POSTs retain writable session access.
 
 Run `node tools/tests/test_personal_calendar_lunar.js` for the actual JavaScript request-handler harness. It covers main-loader completion before nested lunar loading, navigation during a pending lunar read, stale lunar response rejection and collapse to lightweight month data. C# tests cover lightweight phase calls for month entries and one detailed phase call for the selected date; these require the Windows solution and were not executed here.
+
+## Button helpers
+
+Calendar toolbar controls use `BootstrapButton` with the website `EButtonType.Button` and `EButtonClass` styling. JavaScript targets the buttons inside the selector wrappers. The account navigation uses `BootstrapActionLinkButton`. The day template is cloned as a button and receives its calendar day class in JavaScript.

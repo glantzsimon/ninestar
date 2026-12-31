@@ -1,5 +1,6 @@
 @using K9.Base.WebApplication.Helpers
-@using EButtonType = K9.SharedLibrary.Models.EButtonType
+@using EButtonType = K9.Base.WebApplication.Enums.EButtonType
+@using EButtonClass = K9.Base.WebApplication.Enums.EButtonClass
 
 <section id="cookie-consent" class="cookie-consent" aria-labelledby="cookie-consent-title" hidden>
     <div class="cookie-consent-inner">
@@ -13,13 +14,13 @@
             <p>@Dictionary.CookieAnalyticsHelp</p>
             <label>@Html.CheckBox("cookie-memory", false) @Dictionary.CookieCalculatorMemoryLabel</label>
             <p>@Dictionary.CookieCalculatorMemoryHelp</p>
-            @Html.BootstrapButton(Dictionary.CookieSavePreferences, "btn-primary cookie-save", EButtonType.Primary)
+            <span class="cookie-save">@Html.BootstrapButton(Dictionary.CookieSavePreferences, EButtonType.Button, null, EButtonClass.Primary)</span>
         </div>
         <p class="cookie-consent-error" role="alert" hidden>@Dictionary.CookieConsentError</p>
         <div class="cookie-consent-actions">
-            @Html.BootstrapButton(Dictionary.CookieAcceptOptional, "btn-default cookie-accept", EButtonType.Default)
-            @Html.BootstrapButton(Dictionary.CookieRejectOptional, "btn-default cookie-reject", EButtonType.Default)
-            @Html.BootstrapButton(Dictionary.CookieManagePreferences, "btn-default cookie-manage", EButtonType.Default)
+            <span class="cookie-accept">@Html.BootstrapButton(Dictionary.CookieAcceptOptional, EButtonType.Button, null, EButtonClass.Default)</span>
+            <span class="cookie-reject">@Html.BootstrapButton(Dictionary.CookieRejectOptional, EButtonType.Button, null, EButtonClass.Default)</span>
+            <span class="cookie-manage">@Html.BootstrapButton(Dictionary.CookieManagePreferences, EButtonType.Button, null, EButtonClass.Default)</span>
         </div>
     </div>
 </section>

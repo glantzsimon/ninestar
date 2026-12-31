@@ -21,3 +21,7 @@ The previous unconditional AdSense script has been removed. Do not restore it un
 - Build and test the web application on its supported .NET Framework toolchain. Confirm the deployed configuration and production behaviour before treating this as a compliance assessment.
 
 References: [ICO guidance on storage and access technologies](https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/guidance-on-the-use-of-storage-and-access-technologies/) and [Google publisher consent management requirements](https://support.google.com/adsense/answer/13554116).
+
+## Button helpers
+
+Cookie preference and timezone prompt controls use the website `BootstrapButton` helper with `EButtonType.Button` and `EButtonClass` styling. Their JavaScript handlers use the surrounding selector hooks. These controls open or update local UI without navigating to an MVC action.

@@ -9,14 +9,14 @@
         var $grid = $calendar.find('.personal-calendar-grid'),
             $status = $calendar.find('.personal-calendar-status'),
             $content = $calendar.find('.personal-calendar-content'),
-            $copy = $calendar.find('.calendar-copy'),
+            $copy = $calendar.find('.calendar-copy button'),
             $link = $calendar.find('input[name="CalendarLink"]'),
             currentYear, currentMonth, targetYear, targetMonth, navigationTimer,
             today, entries = [], request, requestVersion = 0,
             lunarRequest, lunarVersion = 0,
             selectedDate, subscriptionBusy = false, $placeholder, previousFocus;
 
-        $calendar.find('.calendar-help').attr({
+        $calendar.find('.calendar-help button').attr({
             'data-toggle': 'collapse', 'data-target': '#personal-calendar-help',
             'aria-controls': 'personal-calendar-help', 'aria-expanded': 'false',
             'aria-label': $calendar.attr('data-help'), title: $calendar.attr('data-help')
@@ -24,12 +24,12 @@
         $copy.attr({ 'aria-label': $calendar.attr('data-copy'), title: $calendar.attr('data-copy') })
             .contents().filter(function () { return this.nodeType === 3; })
             .wrapAll('<span class="calendar-copy-label"></span>');
-        $calendar.find('.calendar-disable').attr({
+        $calendar.find('.calendar-disable button').attr({
             'aria-label': $calendar.attr('data-disable'), title: $calendar.attr('data-disable')
         });
         updateExpandButton(false);
-        $calendar.find('.calendar-previous').attr({ 'aria-label': $calendar.attr('data-previous'), title: $calendar.attr('data-previous') });
-        $calendar.find('.calendar-next').attr({ 'aria-label': $calendar.attr('data-next'), title: $calendar.attr('data-next') });
+        $calendar.find('.calendar-previous button').attr({ 'aria-label': $calendar.attr('data-previous'), title: $calendar.attr('data-previous') });
+        $calendar.find('.calendar-next button').attr({ 'aria-label': $calendar.attr('data-next'), title: $calendar.attr('data-next') });
         // Clone the helper-rendered control once, outside the month content that is replaced.
         var dayTemplate = $calendar.find('#personal-calendar-day-template')[0],
             dayButton = dayTemplate.content.querySelector('button');
@@ -134,7 +134,7 @@
                 $('<div class="personal-calendar-empty" aria-hidden="true">').appendTo($cells);
             data.Entries.forEach(function (entry) {
                 var numbers = entry.YearHouse + '.' + entry.MonthHouse + '.' + entry.DayHouse;
-                var $day = $(dayButton.cloneNode(true)).empty()
+                var $day = $(dayButton.cloneNode(true)).empty().addClass('personal-calendar-day')
                     .removeAttr('id').attr('aria-pressed', 'false')
                     .attr('data-date', entry.Date).attr('aria-label', entry.DateLabel + ' · ' + entry.Houses)
                     .attr('title', entry.EnergyName).toggleClass('is-today', entry.Date === data.Today);
@@ -170,8 +170,8 @@
         }
 
         function updateNavigation() {
-            $calendar.find('.calendar-previous').prop('disabled', targetYear === 1900 && targetMonth === 1);
-            $calendar.find('.calendar-next').prop('disabled', targetYear === 2100 && targetMonth === 12);
+            $calendar.find('.calendar-previous button').prop('disabled', targetYear === 1900 && targetMonth === 1);
+            $calendar.find('.calendar-next button').prop('disabled', targetYear === 2100 && targetMonth === 12);
         }
 
         function loadMonth(year, month, delay) {
@@ -237,16 +237,16 @@
             if (date.getFullYear() < 1900 || date.getFullYear() > 2100) return;
             loadMonth(date.getFullYear(), date.getMonth() + 1, navigationDelay);
         }
-        $calendar.find('.calendar-previous').on('click', function (e) { e.preventDefault(); e.stopPropagation(); navigate(-1); });
-        $calendar.find('.calendar-next').on('click', function (e) { e.preventDefault(); e.stopPropagation(); navigate(1); });
-        $calendar.find('.calendar-today').on('click', function (e) { e.preventDefault(); e.stopPropagation(); selectedDate = null;
+        $calendar.find('.calendar-previous button').on('click', function (e) { e.preventDefault(); e.stopPropagation(); navigate(-1); });
+        $calendar.find('.calendar-next button').on('click', function (e) { e.preventDefault(); e.stopPropagation(); navigate(1); });
+        $calendar.find('.calendar-today button').on('click', function (e) { e.preventDefault(); e.stopPropagation(); selectedDate = null;
             var parts = today ? today.split('-') : [];
             loadMonth(parts.length ? Number(parts[0]) : undefined, parts.length ? Number(parts[1]) : undefined);
          });
 
         function updateExpandButton(value) {
             var label = $calendar.attr(value ? 'data-close' : 'data-expand'),
-                $expand = $calendar.find('.calendar-expand').attr({
+                $expand = $calendar.find('.calendar-expand button').attr({
                     'aria-expanded': value ? 'true' : 'false', 'aria-label': label, title: label
                 }),
                 $icon = $expand.find('i').first().detach();
@@ -270,10 +270,10 @@
             updateExpandButton(value);
             // Reload through the existing cancellable month request when display mode changes.
             loadMonth(targetYear, targetMonth);
-            if (value) $calendar.find('.calendar-expand').focus();
+            if (value) $calendar.find('.calendar-expand button').focus();
             else if (previousFocus) previousFocus.focus();
         }
-        $calendar.find('.calendar-expand').on('click', function () { expand(!$calendar.hasClass('is-expanded')); });
+        $calendar.find('.calendar-expand button').on('click', function () { expand(!$calendar.hasClass('is-expanded')); });
         $(document).on('keydown.personalCalendar', function (e) {
             if (!$calendar.hasClass('is-expanded')) return;
             if (e.key === 'Escape') { e.preventDefault(); expand(false); }
@@ -312,10 +312,10 @@
             }).fail(function () { status($calendar.attr('data-error')); })
                 .always(function () { subscriptionBusy = false; $copy.prop('disabled', false); });
         });
-        $calendar.find('.calendar-disable').on('click', function () {
+        $calendar.find('.calendar-disable button').on('click', function () {
             if (subscriptionBusy) return;
             subscriptionBusy = true;
-            $calendar.find('.calendar-copy, .calendar-disable').prop('disabled', true);
+            $calendar.find('.calendar-copy button, .calendar-disable button').prop('disabled', true);
             post($calendar.attr('data-revoke-url')).done(function () {
                 $link.val('');
                 $calendar.find('.calendar-link-container, .calendar-disable-container').hide();
@@ -323,7 +323,7 @@
             }).fail(function () { status($calendar.attr('data-error')); })
                 .always(function () {
                     subscriptionBusy = false;
-                    $calendar.find('.calendar-copy, .calendar-disable').prop('disabled', false);
+                    $calendar.find('.calendar-copy button, .calendar-disable button').prop('disabled', false);
                 });
         });
 

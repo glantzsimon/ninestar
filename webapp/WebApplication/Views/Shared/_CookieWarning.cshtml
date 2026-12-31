@@ -1,5 +1,4 @@
 @using K9.Base.WebApplication.Helpers
-@using EButtonType = K9.SharedLibrary.Models.EButtonType
 
 <section id="cookie-consent" class="cookie-consent" aria-labelledby="cookie-consent-title" hidden>
     <div class="cookie-consent-inner">
@@ -13,7 +12,7 @@
             <p>@Dictionary.CookieAnalyticsHelp</p>
             <label>@Html.CheckBox("cookie-memory", false) @Dictionary.CookieCalculatorMemoryLabel</label>
             <p>@Dictionary.CookieCalculatorMemoryHelp</p>
-            @Html.BootstrapButton(Dictionary.CookieSavePreferences, EButtonType.Primary, "btn-primary cookie-save")
+            @Html.BootstrapButton(Dictionary.CookieSavePreferences EButtonType.Primary, "btn-primary cookie-save")
         </div>
         <p class="cookie-consent-error" role="alert" hidden>@Dictionary.CookieConsentError</p>
         <div class="cookie-consent-actions">

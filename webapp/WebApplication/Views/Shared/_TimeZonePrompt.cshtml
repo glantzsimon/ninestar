@@ -7,7 +7,7 @@
 @using Current = K9.WebApplication.Helpers.Current
 
 <div id="time-zone-prompt-template" hidden
-     data-current-zone="@SessionHelper.GetStringValue(SessionConstants.UserTimeZone)"
+     data-current-zone="@SessionHelper.GetStringValue(K9.WebApplication.Constants.SessionConstants.UserTimeZone)"
      data-user-id="@Current.UserId"
      data-initial-url="@Url.Action("SetCurrentUserTimeZone", "Account")"
      data-update-url="@Url.Action("UpdateCurrentUserTimeZone", "Account")"

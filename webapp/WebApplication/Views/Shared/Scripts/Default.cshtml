@@ -327,7 +327,7 @@
 		buttonBehaviours().init();
         
 		fadePageIn({
-		    isFirstLoad: @SessionHelper.GetBoolValue("SessionConstants.IsFirstLoad").ToString().ToLower()
+		    isFirstLoad: @SessionHelper.GetBoolValue(K9.Base.WebApplication.Constants.SessionConstants.IsFirstLoad).ToString().ToLower()
 		}).init();
 
 		scroller().init();
